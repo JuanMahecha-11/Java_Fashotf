@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout-head :: head}"></head>
+<body class="php-app">
+<div th:replace="~{fragments/layout :: navbar}"></div>
+<main class="container py-4">
+    <div class="row justify-content-center"><div class="col-lg-8">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+                <h1 class="h3 mb-4" th:text="${form.id == null} ? 'Nuevo producto' : 'Editar producto'"></h1>
+                <div class="alert alert-danger" th:if="${formError}" th:text="${formError}"></div>
+                <form th:action="@{/products/save}" th:object="${form}" method="post">
+                    <input type="hidden" th:field="*{id}">
+                    <div class="mb-3">
+                        <label class="form-label" for="nombre">Nombre</label>
+                        <input class="form-control" id="nombre" th:field="*{nombre}" required>
+                        <div class="text-danger small" th:errors="*{nombre}"></div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="restaurantId">Restaurante</label>
+                        <select class="form-select" id="restaurantId" th:field="*{restaurantId}" required>
+                            <option value="">Selecciona un restaurante</option>
+                            <option th:each="restaurant : ${restaurants}" th:value="${restaurant.id}" th:text="${restaurant.nombre}"></option>
+                        </select>
+                        <div class="text-danger small" th:errors="*{restaurantId}"></div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="descripcion">Descripción</label>
+                        <textarea class="form-control" id="descripcion" rows="3" th:field="*{descripcion}"></textarea>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label" for="precio">Precio (COP)</label>
+                            <input class="form-control" id="precio" type="number" min="0.01" step="0.01" th:field="*{precio}" required>
+                            <div class="text-danger small" th:errors="*{precio}"></div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label" for="stock">Stock</label>
+                            <input class="form-control" id="stock" type="number" min="0" th:field="*{stock}" required>
+                            <div class="text-danger small" th:errors="*{stock}"></div>
+                        </div>
+                    </div>
+                    <div class="form-check mb-4">
+                        <input class="form-check-input" id="estado" type="checkbox" th:field="*{estado}">
+                        <label class="form-check-label" for="estado">Producto activo</label>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button class="btn btn-danger" type="submit">Guardar</button>
+                        <a class="btn btn-outline-secondary" th:href="@{/products}">Cancelar</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div></div>
+</main>
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

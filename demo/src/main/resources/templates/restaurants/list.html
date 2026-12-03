@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout-head :: head}"></head>
+<body class="php-app">
+<div th:replace="~{fragments/layout :: navbar}"></div>
+<main class="page-shell management-page restaurants-management">
+    <div class="restaurants-hero">
+        <div class="management-title">
+            <span class="eyebrow"><i class="bi bi-shop-window"></i> Directorio de negocios</span>
+            <h1>Restaurantes</h1>
+            <p>Revisa las solicitudes nuevas y administra los restaurantes que forman parte de Fashotf.</p>
+        </div>
+        <div class="restaurants-hero-art" aria-hidden="true"><i class="bi bi-shop"></i></div>
+    </div>
+    <div class="alert alert-success" th:if="${success}" th:text="${success}"></div>
+    <div class="alert alert-danger" th:if="${error}" th:text="${error}"></div>
+    <section class="management-section approval-section" id="restaurant-requests">
+        <div class="management-section-heading">
+            <span class="management-section-icon is-gold"><i class="bi bi-inbox"></i></span>
+            <div><span class="management-kicker">Acción requerida</span><h2>Solicitudes pendientes</h2>
+                <p>Aprueba un negocio para activar su cuenta y permitirle iniciar sesión.</p></div>
+            <span class="management-count" th:text="|${#lists.size(pendingRestaurantRequests)} por revisar|">0 por revisar</span>
+        </div>
+        <div class="restaurant-request-list" th:if="${!#lists.isEmpty(pendingRestaurantRequests)}">
+            <article class="restaurant-request-card" th:each="request : ${pendingRestaurantRequests}">
+                <div class="restaurant-request-heading">
+                    <span class="restaurant-request-mark"><i class="bi bi-shop"></i></span>
+                    <div><h3 th:text="${request.nombre}">Nombre</h3><span class="restaurant-request-status">Pendiente</span></div>
+                    <time th:text="${#temporals.format(request.fechaSolicitud, 'dd/MM/yyyy HH:mm')}">Fecha</time>
+                </div>
+                <div class="restaurant-request-details">
+                    <span><i class="bi bi-card-text"></i><strong>NIT</strong><span th:text="${request.nit}"></span></span>
+                    <span><i class="bi bi-tags"></i><strong>Categoría</strong><span th:text="${request.categoria}"></span></span>
+                    <span><i class="bi bi-envelope"></i><strong>Correo</strong><span th:text="${request.correo}"></span></span>
+                    <span><i class="bi bi-telephone"></i><strong>Teléfono</strong><span th:text="${request.telefono}"></span></span>
+                    <span class="request-address"><i class="bi bi-geo-alt"></i><strong>Dirección</strong><span th:text="${request.direccion}"></span></span>
+                </div>
+                <div class="restaurant-request-actions">
+                    <form th:action="@{/admin/restaurant-requests/{id}/reject(id=${request.id})}" method="post">
+                        <button class="btn btn-outline-danger" type="submit"><i class="bi bi-x-circle"></i> Rechazar</button>
+                    </form>
+                    <form th:action="@{/admin/restaurant-requests/{id}/approve(id=${request.id})}" method="post">
+                        <button class="btn btn-primary" type="submit"><i class="bi bi-check2-circle"></i> Aprobar y habilitar acceso</button>
+                    </form>
+                </div>
+            </article>
+        </div>
+        <div class="management-empty" th:if="${#lists.isEmpty(pendingRestaurantRequests)}">
+            <span><i class="bi bi-check2-circle"></i></span><div><strong>No hay solicitudes pendientes</strong><p>Las nuevas solicitudes aparecerán aquí para su revisión.</p></div>
+        </div>
+    </section>
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <section class="management-section restaurant-directory">
+                <div class="management-section-heading">
+                    <span class="management-section-icon is-green"><i class="bi bi-buildings"></i></span>
+                    <div><span class="management-kicker">Catálogo</span><h2>Negocios registrados</h2><p>Estado y datos básicos de cada restaurante.</p></div>
+                    <span class="management-count" th:text="|${#lists.size(restaurants)} restaurantes|">0 restaurantes</span>
+                </div>
+            <div class="restaurant-directory-grid">
+                <article class="restaurant-directory-card" th:each="restaurant : ${restaurants}">
+                    <div class="restaurant-directory-top">
+                        <span class="restaurant-directory-icon"><i class="bi bi-shop"></i></span>
+                        <span class="management-status" th:classappend="${restaurant.estado} ? ' is-active' : ' is-inactive'"
+                              th:text="${restaurant.estado} ? 'Activo' : 'Inactivo'"></span>
+                    </div>
+                    <h3 th:text="${restaurant.nombre}"></h3>
+                    <div class="restaurant-directory-detail"><i class="bi bi-tags"></i><span th:text="${restaurant.categoria} ?: 'Categoría sin definir'"></span></div>
+                    <div class="restaurant-directory-detail"><i class="bi bi-geo-alt"></i><span th:text="${restaurant.direccion} ?: 'Dirección sin definir'"></span></div>
+                    <div class="restaurant-directory-detail"><i class="bi bi-card-text"></i><span th:text="${restaurant.nit} ?: 'NIT sin registrar'"></span></div>
+                    <div class="restaurant-directory-detail"><i class="bi bi-telephone"></i><span th:text="${restaurant.telefono} ?: 'Sin teléfono'"></span></div>
+                    <div class="restaurant-directory-detail"><i class="bi bi-clock"></i><span th:text="${restaurant.horario} ?: 'Horario por definir'"></span></div>
+                </article>
+                <div class="management-empty restaurant-directory-empty" th:if="${#lists.isEmpty(restaurants)}">
+                    <span><i class="bi bi-shop"></i></span><div><strong>Aún no hay restaurantes</strong><p>Aprueba una solicitud o registra un negocio manualmente.</p></div>
+                </div>
+            </div>
+            </section>
+        </div>
+        <div class="col-lg-5">
+            <section class="management-section restaurant-create-panel">
+                <div class="management-section-heading">
+                    <span class="management-section-icon is-orange"><i class="bi bi-plus-circle"></i></span>
+                    <div><span class="management-kicker">Administración</span><h2>Alta manual</h2><p>Registra directamente un restaurante administrado por el equipo.</p></div>
+                </div>
+                <div class="management-form-body">
+                    <form th:action="@{/restaurants}" th:object="${form}" method="post">
+                        <div class="mb-3">
+                            <label class="form-label" for="nombre">Nombre</label>
+                            <input class="form-control" id="nombre" th:field="*{nombre}" maxlength="150" required>
+                            <div class="text-danger small" th:errors="*{nombre}"></div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label" for="telefono">Teléfono</label>
+                            <input class="form-control" id="telefono" th:field="*{telefono}" maxlength="30">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label" for="horario">Horario</label>
+                            <input class="form-control" id="horario" th:field="*{horario}" maxlength="100">
+                        </div>
+                        <button class="btn btn-primary w-100" type="submit"><i class="bi bi-plus-lg"></i> Guardar restaurante</button>
+                    </form>
+                </div>
+            </section>
+        </div>
+    </div>
+</main>
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

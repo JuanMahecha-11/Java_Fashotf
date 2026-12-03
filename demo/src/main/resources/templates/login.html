@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout-head :: head}"></head>
+<body class="php-app">
+<div th:replace="~{fragments/layout :: navbar}"></div>
+<main class="page-shell auth-screen">
+    <div class="auth-layout-card">
+        <div class="auth-form-panel">
+            <a class="auth-brand" th:href="@{/}"><i class="bi bi-lightning-charge-fill"></i> FASHOTF<span>.</span></a>
+            <div class="auth-tabs" role="tablist" aria-label="Autenticación">
+                <a class="active" th:href="@{/login}">Iniciar sesión</a>
+                <a th:href="@{/register}">Registrarme</a>
+            </div>
+            <div class="auth-heading">
+                <span class="auth-kicker">Qué bueno verte</span>
+                <h1>Bienvenido de vuelta</h1>
+                <p>Ingresa tus datos para continuar con tu pedido.</p>
+            </div>
+            <div class="auth-alert" role="alert" th:if="${param.error}">
+                <i class="bi bi-exclamation-circle-fill"></i><span>Correo o contraseña incorrectos, o cuenta inactiva.</span>
+            </div>
+            <div class="auth-alert" role="alert" th:if="${param.csrfError}">
+                <i class="bi bi-exclamation-circle-fill"></i><span>El formulario de inicio de sesión venció. Inténtalo de nuevo desde este formulario.</span>
+            </div>
+            <div class="alert alert-success" th:if="${param.registered}">Cuenta creada correctamente. Ya puedes iniciar sesión.</div>
+            <form th:action="@{/login}" method="post">
+                <div class="auth-field">
+                    <label for="correo">Correo electrónico</label>
+                    <div><i class="bi bi-envelope"></i><input id="correo" name="correo" type="email" placeholder="tu@correo.com" autocomplete="email" required></div>
+                </div>
+                <div class="auth-field">
+                    <label for="contrasena">Contraseña</label>
+                    <div><i class="bi bi-lock"></i><input id="contrasena" name="contrasena" type="password" placeholder="Tu contraseña" autocomplete="current-password" required></div>
+                </div>
+                <button type="submit" class="btn btn-primary w-100 auth-submit"><i class="bi bi-arrow-right-circle"></i> Iniciar sesión</button>
+            </form>
+            <p class="auth-signup">¿Aún no tienes una cuenta? <a th:href="@{/register}">Crear una cuenta</a></p>
+        </div>
+        <aside class="auth-benefits">
+            <span class="auth-benefits-logo"><i class="bi bi-lightning-charge-fill"></i> FASHOTF</span>
+            <div>
+                <i class="bi bi-rocket-takeoff-fill auth-benefits-icon"></i>
+                <h2>Tu sabor<br><em>está cerca</em></h2>
+                <p>Encuentra tus favoritos y ordena desde el menú de Fashotf.</p>
+                <ul>
+                    <li><i class="bi bi-shop"></i> Restaurantes locales</li>
+                    <li><i class="bi bi-bag-check"></i> Tus pedidos en un solo lugar</li>
+                    <li><i class="bi bi-box-seam"></i> Catálogo conectado a inventario</li>
+                    <li><i class="bi bi-shield-check"></i> Acceso protegido por cuenta</li>
+                </ul>
+            </div>
+        </aside>
+    </div>
+</main>
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

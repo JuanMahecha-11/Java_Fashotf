@@ -1,0 +1,4 @@
+restauranteId,nombre,descripcion,precio,stock,estado
+1,"Hamburguesa, clásica","Carne, queso y vegetales",18000.00,20,true
+1,"Jugo de mango","Preparado al momento",6500.00,12,true
+1,,"Esta fila no tiene nombre",9000.00,3,true

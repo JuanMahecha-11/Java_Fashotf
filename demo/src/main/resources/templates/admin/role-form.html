@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout-head :: head}"></head>
+<body class="php-app">
+<div th:replace="~{fragments/layout :: navbar}"></div>
+<main class="page-shell narrow-shell">
+    <div class="top-bar"><div><span class="eyebrow">Administración</span><h1 th:text="${form.id == null ? 'Crear rol' : 'Editar rol'}"></h1></div></div>
+    <div th:if="${formError}" class="alert alert-danger" role="alert" th:text="${formError}"></div>
+    <form class="data-panel form-grid" th:action="@{/admin/roles/save}" th:object="${form}" method="post">
+        <input type="hidden" th:field="*{id}">
+        <label>Nombre del rol<input class="form-control" th:field="*{tipoRol}" maxlength="50" required></label>
+        <label>Descripción<textarea class="form-control" th:field="*{descripcion}" maxlength="2000" rows="4"></textarea></label>
+        <label class="form-check"><input class="form-check-input" type="checkbox" th:field="*{activo}"><span class="form-check-label">Rol activo</span></label>
+        <div class="d-flex gap-2"><button class="btn btn-primary" type="submit">Guardar rol</button><a class="btn btn-outline-secondary" th:href="@{/admin}">Cancelar</a></div>
+    </form>
+</main>
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

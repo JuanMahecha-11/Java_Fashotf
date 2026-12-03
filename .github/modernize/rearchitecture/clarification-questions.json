@@ -1,0 +1,487 @@
+{
+  "schema": "clarification-questions/v1",
+  "generated_at": "2026-11-26T05:19:04Z",
+  "user_input": "Migrate the PHP application at C:\\xampp\\htdocs\\fashotf_php.zip into the existing Java project at C:\\Users\\juanc\\Downloads\\demo_Fashotf\\demo. Inspect the PHP archive and schema as read-only input; implement a bounded, runnable Spring Boot MVC application in the Java project only, covering core restaurant/order workflows with Bootstrap UI, Controller/Service/Repository/Entity layers, JPA, authentication/authorization, tests, explicit DB setup/configuration, and setup documentation. Follow C:\\Users\\juanc\\AppData\\Roaming\\Code\\agentPlugins\\vscode-synced-customization-agent-host-copilotcli-593232183\\1279164953\\rules\\javaLspContext.instructions.md and use user screenshots as criteria if available. Do not run assessment or create a design-only plan; do not claim full PHP feature parity. Finish implementation and verification, then report exact changed files, migration scope, exclusions, setup, and actual test/build results. Stop after this bounded objective.",
+  "title": "PHP restaurant app to Spring Boot MVC",
+  "assessment_snapshot": {
+    "intro": "The existing destination is a small Java Maven project; the source PHP archive is present at the user-provided path, and the requested target is a bounded server-rendered restaurant/order application.",
+    "bullets": [
+      "Coarse recon found one Maven project and 18 nonblank Java LOC; semantic inspection remains delegated.",
+      "User specified Spring Boot MVC, Bootstrap UI, JPA, authentication/authorization, tests, database setup, documentation, and a bounded core workflow scope.",
+      "No screenshots were found in the repository; the user said to use them if available."
+    ]
+  },
+  "proposed_outcome": "Add a runnable, bounded Spring Boot MVC restaurant/order implementation to the existing Java project, preserving the requested layer boundaries and using a documented database/authentication configuration. Treat the PHP ZIP and its schema strictly as read-only references and do not claim complete PHP parity.",
+  "scope": [
+    "frontend",
+    "backend",
+    "generic"
+  ],
+  "status": "awaiting_answers",
+  "questions": [
+    {
+      "id": "F1",
+      "kit": "frontend",
+      "field": "target.framework",
+      "title": "View rendering stack",
+      "question": "Which server-rendered view technology should the Spring MVC UI use? Please specify a version if one is required.",
+      "importance": "required",
+      "impact": 4,
+      "recommended": "Thymeleaf templates (version chosen for Spring Boot compatibility)",
+      "default": null,
+      "prefilled": true,
+      "prefilled_value": "Spring MVC server-rendered views; exact view technology/version unspecified",
+      "answer": null,
+      "depends_on": null,
+      "options": [
+        {
+          "value": "Thymeleaf templates (version chosen for Spring Boot compatibility)",
+          "label": "Thymeleaf templates (version chosen for Spring Boot compatibility)"
+        },
+        {
+          "value": "JSP views",
+          "label": "JSP views"
+        },
+        {
+          "value": "Spring MVC with minimal plain HTML templates",
+          "label": "Spring MVC with minimal plain HTML templates"
+        }
+      ],
+      "allow_other": true,
+      "type": "single_select"
+    },
+    {
+      "id": "F2",
+      "kit": "frontend",
+      "field": "target.component_library",
+      "title": "Bootstrap version",
+      "question": "Which Bootstrap version should the UI use?",
+      "importance": "required",
+      "impact": 5,
+      "recommended": "Bootstrap 5.3",
+      "default": null,
+      "prefilled": true,
+      "prefilled_value": "Bootstrap (version unspecified)",
+      "answer": null,
+      "depends_on": null,
+      "options": [
+        {
+          "value": "Bootstrap 5.3",
+          "label": "Bootstrap 5.3"
+        },
+        {
+          "value": "Bootstrap 5.0–5.2",
+          "label": "Bootstrap 5.0–5.2"
+        },
+        {
+          "value": "Bootstrap 4",
+          "label": "Bootstrap 4"
+        }
+      ],
+      "allow_other": true,
+      "type": "single_select"
+    },
+    {
+      "id": "F3",
+      "kit": "frontend",
+      "field": "visual.screenshots",
+      "title": "Current UI screenshots",
+      "question": "Are screenshots or screen recordings of the current PHP UI available? If not, confirm that existing PHP views/CSS should be used as the available visual reference.",
+      "importance": "required",
+      "impact": 5,
+      "recommended": null,
+      "default": null,
+      "prefilled": true,
+      "prefilled_value": "No screenshots are present in the Java project; user requested using screenshots if available. Use PHP templates/CSS as reference if accessible.",
+      "answer": null,
+      "depends_on": null,
+      "type": "text",
+      "options": []
+    },
+    {
+      "id": "F4",
+      "kit": "frontend",
+      "field": "visual.design_system",
+      "title": "Design system",
+      "question": "What design system, brand tokens, or visual reference should guide the Bootstrap UI?",
+      "importance": "required",
+      "impact": 4,
+      "recommended": null,
+      "default": "match existing pixel-by-pixel using extracted CSS custom properties",
+      "prefilled": false,
+      "prefilled_value": null,
+      "answer": null,
+      "depends_on": null,
+      "type": "text",
+      "options": []
+    },
+    {
+      "id": "F5",
+      "kit": "frontend",
+      "field": "compliance.accessibility",
+      "title": "Accessibility target",
+      "question": "Which accessibility standard should the UI target?",
+      "importance": "recommended",
+      "impact": 3,
+      "recommended": "WCAG 2.1 AA",
+      "default": "WCAG 2.1 AA",
+      "prefilled": false,
+      "prefilled_value": null,
+      "answer": null,
+      "depends_on": null,
+      "options": [
+        {
+          "value": "WCAG 2.1 AA",
+          "label": "WCAG 2.1 AA"
+        },
+        {
+          "value": "WCAG 2.2 AA",
+          "label": "WCAG 2.2 AA"
+        },
+        {
+          "value": "No specific standard required",
+          "label": "No specific standard required"
+        }
+      ],
+      "allow_other": true,
+      "type": "single_select"
+    },
+    {
+      "id": "F6",
+      "kit": "frontend",
+      "field": "compatibility.browsers",
+      "title": "Browser targets",
+      "question": "Which browser versions should be supported?",
+      "importance": "recommended",
+      "impact": 2,
+      "recommended": null,
+      "default": "modern evergreen (Chrome, Firefox, Safari, Edge — latest 2 major versions)",
+      "prefilled": false,
+      "prefilled_value": null,
+      "answer": null,
+      "depends_on": null,
+      "type": "text",
+      "options": []
+    },
+    {
+      "id": "F7",
+      "kit": "frontend",
+      "field": "responsive.breakpoints",
+      "title": "Responsive layout",
+      "question": "What responsive strategy should the restaurant/order UI follow?",
+      "importance": "recommended",
+      "impact": 3,
+      "recommended": "Mobile-first",
+      "default": "mobile-first using existing breakpoints detected from codebase",
+      "prefilled": false,
+      "prefilled_value": null,
+      "answer": null,
+      "depends_on": null,
+      "options": [
+        {
+          "value": "Mobile-first",
+          "label": "Mobile-first"
+        },
+        {
+          "value": "Desktop-first",
+          "label": "Desktop-first"
+        },
+        {
+          "value": "Match existing layout where possible",
+          "label": "Match existing layout where possible"
+        }
+      ],
+      "allow_other": true,
+      "type": "single_select"
+    },
+    {
+      "id": "F8",
+      "kit": "frontend",
+      "field": "i18n.locales",
+      "title": "Supported locales",
+      "question": "Which locales should be in scope?",
+      "importance": "optional",
+      "impact": 1,
+      "recommended": null,
+      "default": "preserve current locales; keep existing i18n library if present",
+      "prefilled": false,
+      "prefilled_value": null,
+      "answer": null,
+      "depends_on": null,
+      "type": "text",
+      "options": []
+    },
+    {
+      "id": "F9",
+      "kit": "frontend",
+      "field": "state_mgmt.preference",
+      "title": "Client-side state",
+      "question": "Do you have a preference for client-side state management?",
+      "importance": "optional",
+      "impact": 1,
+      "recommended": null,
+      "default": "preserve existing pattern if identifiable; otherwise recommend minimal (component state + server-state library)",
+      "prefilled": false,
+      "prefilled_value": null,
+      "answer": null,
+      "depends_on": null,
+      "type": "text",
+      "options": []
+    },
+    {
+      "id": "F10",
+      "kit": "frontend",
+      "field": "routing.preference",
+      "title": "Routing preference",
+      "question": "Do you have a preference for frontend routing, beyond Spring MVC routes?",
+      "importance": "optional",
+      "impact": 1,
+      "recommended": null,
+      "default": "use the de-facto router for the chosen target framework",
+      "prefilled": true,
+      "prefilled_value": "Spring MVC routing requested",
+      "answer": null,
+      "depends_on": null,
+      "type": "text",
+      "options": []
+    },
+    {
+      "id": "B1",
+      "kit": "backend",
+      "field": "target.framework",
+      "title": "Spring Boot target version",
+      "question": "Which Spring Boot version should the Java application target? If you have no fixed target, state that it may be selected to match the existing Java/Maven toolchain.",
+      "importance": "required",
+      "impact": 5,
+      "recommended": null,
+      "default": null,
+      "prefilled": true,
+      "prefilled_value": "Spring Boot MVC (version unspecified)",
+      "answer": null,
+      "depends_on": null,
+      "type": "text",
+      "options": []
+    },
+    {
+      "id": "B2",
+      "kit": "backend",
+      "field": "api.contract_preservation",
+      "title": "Existing API policy",
+      "question": "What compatibility policy should apply to existing PHP routes/endpoints?",
+      "importance": "required",
+      "impact": 4,
+      "recommended": "partial: preserve core restaurant/order workflows only",
+      "default": "must preserve",
+      "prefilled": true,
+      "prefilled_value": "Bounded core workflows requested; full PHP feature parity explicitly not claimed",
+      "answer": null,
+      "depends_on": null,
+      "options": [
+        {
+          "value": "must preserve",
+          "label": "Must preserve existing externally consumed APIs/routes where feasible"
+        },
+        {
+          "value": "can break with versioning",
+          "label": "Breaking changes allowed with a new version/path"
+        },
+        {
+          "value": "can break",
+          "label": "No existing clients to protect; redesign allowed"
+        },
+        {
+          "value": "partial: preserve core restaurant/order workflows only",
+          "label": "Preserve only core restaurant/order workflows"
+        }
+      ],
+      "allow_other": true,
+      "type": "single_select"
+    },
+    {
+      "id": "B3",
+      "kit": "backend",
+      "field": "data.migration_strategy",
+      "title": "Database migration approach",
+      "question": "How should the PHP application's database/schema relate to the new Java application?",
+      "importance": "required",
+      "impact": 5,
+      "recommended": "TBD / assess in research phase",
+      "default": "TBD / assess in research phase",
+      "prefilled": true,
+      "prefilled_value": "Schema is read-only input; explicit DB setup/configuration requested, but migration policy unspecified",
+      "answer": null,
+      "depends_on": null,
+      "options": [
+        {
+          "value": "in-place",
+          "label": "Use the existing database/schema in place"
+        },
+        {
+          "value": "dual-write",
+          "label": "Introduce a new schema alongside the old one and synchronize"
+        },
+        {
+          "value": "new schema",
+          "label": "Create a new schema and migrate selected data"
+        },
+        {
+          "value": "no migration",
+          "label": "No data migration; configure a clean/new database"
+        },
+        {
+          "value": "TBD / assess in research phase",
+          "label": "Decide after read-only schema review"
+        }
+      ],
+      "allow_other": true,
+      "type": "single_select"
+    },
+    {
+      "id": "B4",
+      "kit": "backend",
+      "field": "auth.framework",
+      "title": "Authentication framework",
+      "question": "Which authentication/authorization framework or policy should be used?",
+      "importance": "recommended",
+      "impact": 4,
+      "recommended": null,
+      "default": "preserve existing auth mechanism; detect from codebase",
+      "prefilled": true,
+      "prefilled_value": "Authentication and authorization required; framework unspecified",
+      "answer": null,
+      "depends_on": null,
+      "type": "text",
+      "options": []
+    },
+    {
+      "id": "B5",
+      "kit": "backend",
+      "field": "nfr.sla",
+      "title": "Performance expectations",
+      "question": "What performance/SLA expectations should be preserved?",
+      "importance": "recommended",
+      "impact": 2,
+      "recommended": null,
+      "default": "match current production baseline; no regression",
+      "prefilled": false,
+      "prefilled_value": null,
+      "answer": null,
+      "depends_on": null,
+      "type": "text",
+      "options": []
+    },
+    {
+      "id": "G1",
+      "kit": "generic",
+      "field": "success.definition",
+      "title": "Definition of done",
+      "question": "Confirm the outcome that defines success.",
+      "importance": "required",
+      "impact": 5,
+      "recommended": null,
+      "default": "feature parity with the current system; all existing user-facing behaviors preserved",
+      "prefilled": true,
+      "prefilled_value": "A bounded, runnable Spring Boot MVC application in the existing Java project covering core restaurant/order workflows, Bootstrap UI, requested layers/JPA/auth/tests/DB setup/docs, with actual verification; no claim of full PHP feature parity.",
+      "answer": null,
+      "depends_on": null,
+      "type": "text",
+      "options": []
+    },
+    {
+      "id": "G2",
+      "kit": "generic",
+      "field": "out_of_scope",
+      "title": "Explicit exclusions",
+      "question": "Confirm what must remain outside this migration.",
+      "importance": "recommended",
+      "impact": 3,
+      "recommended": null,
+      "default": "no explicit exclusions; agent will infer from project structure",
+      "prefilled": true,
+      "prefilled_value": "Full PHP feature parity; modifying the PHP ZIP or schema inputs; work outside the existing Java project; assessment; design-only output.",
+      "answer": null,
+      "depends_on": null,
+      "type": "text",
+      "options": []
+    },
+    {
+      "id": "G3",
+      "kit": "generic",
+      "field": "existing_tests.posture",
+      "title": "Existing test posture",
+      "question": "How should existing project tests be treated?",
+      "importance": "recommended",
+      "impact": 2,
+      "recommended": "must pass",
+      "default": "must pass",
+      "prefilled": false,
+      "prefilled_value": null,
+      "answer": null,
+      "depends_on": null,
+      "options": [
+        {
+          "value": "must pass",
+          "label": "Existing tests must pass"
+        },
+        {
+          "value": "can rewrite",
+          "label": "May replace with equivalent tests"
+        },
+        {
+          "value": "ignore",
+          "label": "Existing suite may be ignored; add new tests"
+        },
+        {
+          "value": "partial: preserve working tests and add tests for new workflows",
+          "label": "Preserve working tests and add workflow coverage"
+        }
+      ],
+      "allow_other": true,
+      "type": "single_select"
+    },
+    {
+      "id": "G4",
+      "kit": "generic",
+      "field": "target.output_location",
+      "title": "Rewrite output location",
+      "question": "Confirm the output location for the rewritten application.",
+      "importance": "required",
+      "impact": 5,
+      "recommended": "in-place: C:\\Users\\juanc\\Downloads\\demo_Fashotf\\demo",
+      "default": "new sibling directory: demo-new",
+      "prefilled": true,
+      "prefilled_value": "in-place: C:\\Users\\juanc\\Downloads\\demo_Fashotf\\demo",
+      "answer": null,
+      "depends_on": null,
+      "options": [
+        {
+          "value": "in-place: C:\\Users\\juanc\\Downloads\\demo_Fashotf\\demo",
+          "label": "In place in the existing Java project (demo)"
+        },
+        {
+          "value": "new sibling directory: demo-new",
+          "label": "Create a new sibling directory: demo-new"
+        }
+      ],
+      "allow_other": true,
+      "type": "single_select"
+    },
+    {
+      "id": "G5",
+      "kit": "generic",
+      "field": "constraints.additional",
+      "title": "Additional constraints",
+      "question": "Add or confirm any other requirements, exclusions, dependencies, compliance rules, or operational constraints.",
+      "importance": "optional",
+      "impact": 3,
+      "recommended": null,
+      "default": "None beyond the decisions listed in this specification.",
+      "prefilled": true,
+      "prefilled_value": "Treat the PHP archive and schema as read-only; implement only within the existing Java project; follow javaLspContext.instructions.md; use screenshots if available; no assessment or design-only plan; do not claim full PHP parity; finish and verify this bounded scope.",
+      "answer": null,
+      "depends_on": null,
+      "type": "text",
+      "options": []
+    }
+  ]
+}

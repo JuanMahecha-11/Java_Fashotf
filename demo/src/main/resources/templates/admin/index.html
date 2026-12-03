@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout-head :: head}"></head>
+<body class="php-app">
+<div th:replace="~{fragments/layout :: navbar}"></div>
+<main class="page-shell management-page admin-management">
+    <div class="top-bar">
+        <div class="management-title">
+            <span class="eyebrow"><i class="bi bi-sliders"></i> Panel de control</span>
+            <h1>Administración</h1>
+            <p>Gestiona las cuentas, los negocios y la operación de Fashotf desde un solo lugar.</p>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <a class="btn btn-sm btn-outline-secondary" th:href="@{/admin/reports}"><i class="bi bi-bar-chart-line"></i> Reportes</a>
+            <a class="btn btn-sm btn-outline-secondary" th:href="@{/admin/deliveries}"><i class="bi bi-bicycle"></i> Entregas</a>
+            <a class="btn btn-sm btn-outline-secondary" th:href="@{/admin/reviews}"><i class="bi bi-star"></i> Reseñas</a>
+            <a class="btn btn-sm btn-outline-secondary" th:href="@{/support}"><i class="bi bi-chat-dots"></i> PQRS</a>
+        </div>
+    </div>
+    <div th:if="${success}" class="alert alert-success" role="status" th:text="${success}"></div>
+    <div th:if="${error}" class="alert alert-danger" role="alert" th:text="${error}"></div>
+
+    <section class="management-overview" aria-label="Resumen administrativo">
+        <article class="management-stat">
+            <span class="management-stat-icon is-orange"><i class="bi bi-people"></i></span>
+            <div><small>Cuentas registradas</small><strong th:text="${#lists.size(users)}">0</strong><span>Usuarios de todos los roles</span></div>
+        </article>
+        <article class="management-stat">
+            <span class="management-stat-icon is-green"><i class="bi bi-shop"></i></span>
+            <div><small>Restaurantes</small><strong th:text="${#lists.size(restaurants)}">0</strong><span>Negocios en el catálogo</span></div>
+        </article>
+        <article class="management-stat" th:classappend="${#lists.isEmpty(pendingRestaurantRequests)} ? '' : ' is-attention'">
+            <span class="management-stat-icon is-gold"><i class="bi bi-hourglass-split"></i></span>
+            <div><small>Solicitudes por revisar</small><strong th:text="${#lists.size(pendingRestaurantRequests)}">0</strong><span>Requieren una decisión administrativa</span></div>
+        </article>
+    </section>
+
+    <section class="management-section approval-section" id="restaurant-requests">
+        <div class="management-section-heading">
+            <span class="management-section-icon is-gold"><i class="bi bi-building-check"></i></span>
+            <div><span class="management-kicker">Revisión de negocios</span><h2>Solicitudes de restaurantes</h2>
+                <p>Al aprobar una solicitud se activa el restaurante y se habilita el acceso con el correo y la contraseña registrados.</p></div>
+            <span class="management-count" th:text="|${#lists.size(pendingRestaurantRequests)} pendientes|">0 pendientes</span>
+        </div>
+        <div class="restaurant-request-list" th:if="${!#lists.isEmpty(pendingRestaurantRequests)}">
+            <article class="restaurant-request-card" th:each="request : ${pendingRestaurantRequests}">
+                <div class="restaurant-request-heading">
+                    <span class="restaurant-request-mark"><i class="bi bi-shop"></i></span>
+                    <div><h3 th:text="${request.nombre}">Nombre</h3><span class="restaurant-request-status">Pendiente de aprobación</span></div>
+                    <time th:text="${#temporals.format(request.fechaSolicitud, 'dd/MM/yyyy HH:mm')}">Fecha</time>
+                </div>
+                <div class="restaurant-request-details">
+                    <span><i class="bi bi-card-text"></i><strong>NIT</strong><span th:text="${request.nit}"></span></span>
+                    <span><i class="bi bi-tags"></i><strong>Categoría</strong><span th:text="${request.categoria}"></span></span>
+                    <span><i class="bi bi-envelope"></i><strong>Correo de acceso</strong><span th:text="${request.correo}"></span></span>
+                    <span><i class="bi bi-telephone"></i><strong>Teléfono</strong><span th:text="${request.telefono}"></span></span>
+                    <span class="request-address"><i class="bi bi-geo-alt"></i><strong>Dirección</strong><span th:text="${request.direccion}"></span></span>
+                </div>
+                <div class="restaurant-request-actions">
+                    <form th:action="@{/admin/restaurant-requests/{id}/reject(id=${request.id})}" method="post">
+                        <button class="btn btn-outline-danger" type="submit"><i class="bi bi-x-circle"></i> Rechazar</button>
+                    </form>
+                    <form th:action="@{/admin/restaurant-requests/{id}/approve(id=${request.id})}" method="post">
+                        <button class="btn btn-primary" type="submit"><i class="bi bi-check2-circle"></i> Aprobar y habilitar acceso</button>
+                    </form>
+                </div>
+            </article>
+        </div>
+        <div class="management-empty" th:if="${#lists.isEmpty(pendingRestaurantRequests)}">
+            <span><i class="bi bi-check2-circle"></i></span>
+            <div><strong>Todo al día</strong><p>No hay solicitudes de restaurantes pendientes de revisión.</p></div>
+        </div>
+    </section>
+
+    <section class="data-panel management-section">
+        <div class="data-panel-heading"><h2>Usuarios</h2><a class="btn btn-sm" th:href="@{/admin/users/new}">Crear usuario</a></div>
+        <div class="table-responsive"><table class="table align-middle mb-0">
+            <thead><tr><th>Nombre</th><th>Correo</th><th>Rol</th><th>Estado</th><th>Acciones</th></tr></thead>
+            <tbody>
+            <tr th:each="user : ${users}">
+                <td th:text="|${user.nombre} ${user.apellido}|"></td><td th:text="${user.correo}"></td>
+                <td th:text="${user.rol.tipoRol}"></td><td th:text="${user.estado ? 'Activo' : 'Inactivo'}"></td>
+                <td class="d-flex gap-2">
+                    <a class="btn btn-sm btn-outline-secondary" th:href="@{/admin/users/{id}/edit(id=${user.id})}">Editar</a>
+                    <form th:action="@{/admin/users/{id}/status(id=${user.id})}" method="post">
+                        <input type="hidden" name="active" th:value="${!user.estado}">
+                        <button class="btn btn-sm" type="submit" th:text="${user.estado ? 'Desactivar' : 'Activar'}"></button>
+                    </form>
+                </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(users)}"><td colspan="5" class="empty-state">No hay usuarios registrados.</td></tr>
+            </tbody>
+        </table></div>
+    </section>
+
+    <section class="data-panel management-section">
+        <div class="data-panel-heading"><h2>Roles</h2><a class="btn btn-sm" th:href="@{/admin/roles/new}">Crear rol</a></div>
+        <div class="table-responsive"><table class="table align-middle mb-0">
+            <thead><tr><th>Rol</th><th>Descripción</th><th>Estado</th><th>Acciones</th></tr></thead>
+            <tbody><tr th:each="role : ${roles}">
+                <td th:text="${role.tipoRol}"></td><td th:text="${role.descripcion}"></td>
+                <td th:text="${role.activo ? 'Activo' : 'Inactivo'}"></td>
+                <td class="d-flex gap-2">
+                    <a class="btn btn-sm btn-outline-secondary" th:href="@{/admin/roles/{id}/edit(id=${role.id})}">Editar</a>
+                    <form th:if="${role.activo}" th:action="@{/admin/roles/{id}/deactivate(id=${role.id})}" method="post">
+                        <button class="btn btn-sm btn-outline-danger" type="submit">Desactivar</button>
+                    </form>
+                </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(roles)}"><td colspan="4" class="empty-state">No hay roles registrados.</td></tr>
+            </tbody>
+        </table></div>
+    </section>
+
+    <section class="data-panel management-section">
+        <div class="data-panel-heading"><h2>Clientes</h2></div>
+        <div class="table-responsive"><table class="table align-middle mb-0">
+            <thead><tr><th>Cliente</th><th>Correo</th><th>Dirección y preferencias</th></tr></thead>
+            <tbody><tr th:each="client : ${clients}">
+                <td th:text="|${client.usuario.nombre} ${client.usuario.apellido}|"></td>
+                <td th:text="${client.usuario.correo}"></td>
+                <td>
+                    <form class="d-flex flex-column gap-2" th:action="@{/admin/clients/{id}/update(id=${client.id})}" method="post">
+                        <input class="form-control form-control-sm" name="direccion" maxlength="255" required
+                               placeholder="Dirección" th:value="${client.direccion}">
+                        <input class="form-control form-control-sm" name="preferencias" maxlength="255"
+                               placeholder="Preferencias" th:value="${client.preferencias}">
+                        <button class="btn btn-sm btn-outline-secondary align-self-start" type="submit">Guardar datos</button>
+                    </form>
+                </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(clients)}"><td colspan="3" class="empty-state">No hay clientes registrados.</td></tr>
+            </tbody>
+        </table></div>
+    </section>
+
+    <section class="data-panel management-section">
+        <div class="data-panel-heading"><h2>Repartidores</h2></div>
+        <div class="table-responsive"><table class="table mb-0">
+            <thead><tr><th>Nombre</th><th>Correo</th><th>Disponibilidad</th><th>Calificación</th></tr></thead>
+            <tbody><tr th:each="rider : ${riders}">
+                <td th:text="|${rider.usuario.nombre} ${rider.usuario.apellido}|"></td>
+                <td th:text="${rider.usuario.correo}"></td>
+                <td th:text="${rider.disponible ? 'Disponible' : 'No disponible'}"></td>
+                <td th:text="${rider.calificacionPromedio}"></td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(riders)}"><td colspan="4" class="empty-state">No hay repartidores registrados.</td></tr>
+            </tbody>
+        </table></div>
+    </section>
+
+    <section class="data-panel management-section">
+        <div class="data-panel-heading"><h2>Vehículos</h2><a class="btn btn-sm" th:href="@{/admin/vehicles/new}">Agregar vehículo</a></div>
+        <div class="table-responsive"><table class="table align-middle mb-0">
+            <thead><tr><th>Placa</th><th>Tipo</th><th>Repartidor</th><th>Estado</th><th>Acciones</th></tr></thead>
+            <tbody><tr th:each="vehicle : ${vehicles}">
+                <td th:text="${vehicle.placa}"></td><td th:text="|${vehicle.tipo} ${vehicle.marca ?: ''} ${vehicle.modelo ?: ''}|"></td>
+                <td th:text="|${vehicle.repartidor.usuario.nombre} ${vehicle.repartidor.usuario.apellido}|"></td>
+                <td th:text="${vehicle.estado}"></td>
+                <td class="d-flex gap-2">
+                    <a class="btn btn-sm btn-outline-secondary" th:href="@{/admin/vehicles/{id}/edit(id=${vehicle.id})}">Editar</a>
+                    <form th:action="@{/admin/vehicles/{id}/delete(id=${vehicle.id})}" method="post">
+                        <button class="btn btn-sm btn-outline-danger" type="submit">Eliminar</button>
+                    </form>
+                </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(vehicles)}"><td colspan="5" class="empty-state">No hay vehículos registrados.</td></tr>
+            </tbody>
+        </table></div>
+    </section>
+
+    <section class="data-panel management-section">
+        <div class="data-panel-heading"><h2>Restaurantes</h2><a class="btn btn-sm" th:href="@{/restaurants}">Crear restaurante</a></div>
+        <div class="table-responsive"><table class="table align-middle mb-0">
+            <thead><tr><th>Datos del restaurante</th></tr></thead>
+            <tbody><tr th:each="restaurant : ${restaurants}">
+                <td><form class="d-flex flex-wrap align-items-center gap-2" th:action="@{/admin/restaurants/{id}/update(id=${restaurant.id})}" method="post">
+                    <input class="form-control form-control-sm flex-grow-1" style="min-width: 180px" name="nombre" maxlength="150" required th:value="${restaurant.nombre}" aria-label="Nombre">
+                    <input class="form-control form-control-sm flex-grow-1" style="min-width: 130px" name="telefono" maxlength="30" th:value="${restaurant.telefono}" aria-label="Teléfono">
+                    <input class="form-control form-control-sm flex-grow-1" style="min-width: 160px" name="horario" maxlength="100" th:value="${restaurant.horario}" aria-label="Horario">
+                    <label class="form-check mb-0"><input class="form-check-input" type="checkbox" name="estado" value="true" th:checked="${restaurant.estado}"><span class="form-check-label">Activo</span></label>
+                    <button class="btn btn-sm btn-outline-secondary" type="submit">Guardar</button>
+                </form></td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(restaurants)}"><td class="empty-state">No hay restaurantes registrados.</td></tr>
+            </tbody>
+        </table></div>
+    </section>
+</main>
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout-head :: head}"></head>
+<body class="php-app">
+<div th:replace="~{fragments/layout :: navbar}"></div>
+<main class="page-shell rider-dashboard">
+    <section class="rider-hero">
+        <div class="rider-hero-copy">
+            <span class="rider-eyebrow"><i class="bi bi-lightning-charge-fill"></i> Tu centro de entregas</span>
+            <h1>Hola, <em th:text="${rider.usuario.nombre}"></em></h1>
+            <p>Organiza tu ruta, atiende cada pedido y mantén al cliente al tanto de su entrega.</p>
+            <div class="rider-hero-note">
+                <i class="bi bi-shield-check"></i>
+                <span>Tu próxima entrega empieza aquí</span>
+            </div>
+        </div>
+        <div class="rider-status-card" th:classappend="${rider.disponible} ? ' is-free' : ' is-busy'">
+            <span class="rider-status-icon"><i class="bi bi-bicycle"></i></span>
+            <div>
+                <small>Estado de tu cuenta</small>
+                <strong th:text="${rider.disponible} ? 'Disponible' : 'En ruta'"></strong>
+                <span th:text="${rider.disponible} ? 'Puedes aceptar un pedido' : 'Completa tu entrega activa'"></span>
+            </div>
+            <span class="rider-status-indicator" aria-hidden="true"></span>
+        </div>
+    </section>
+
+    <div class="alert rider-success-alert" th:if="${success}">
+        <i class="bi bi-check-circle-fill"></i>
+        <span th:text="${success}"></span>
+    </div>
+
+    <section class="rider-summary" aria-label="Resumen de entregas">
+        <article class="rider-summary-card">
+            <span class="rider-summary-icon is-orange"><i class="bi bi-box-seam"></i></span>
+            <div><small>Mis entregas</small><strong th:text="${#lists.size(deliveries)}">0</strong><span>asignadas a tu perfil</span></div>
+        </article>
+        <article class="rider-summary-card">
+            <span class="rider-summary-icon is-green"><i class="bi bi-bag-check"></i></span>
+            <div><small>Disponibles ahora</small><strong th:text="${#lists.size(pendingDeliveries)}">0</strong><span>pedidos por aceptar</span></div>
+        </article>
+        <article class="rider-summary-card rider-summary-tip">
+            <span class="rider-summary-icon is-blue"><i class="bi bi-geo-alt"></i></span>
+            <div><small>Entrega en curso</small><strong th:text="${rider.disponible} ? 'Listo' : 'En camino'"></strong>
+                <span th:text="${rider.disponible} ? 'Elige una entrega para comenzar' : 'Comparte tu ubicación con el cliente'"></span></div>
+        </article>
+    </section>
+
+    <section class="rider-section">
+        <header class="rider-section-heading">
+            <span class="rider-section-icon"><i class="bi bi-bicycle"></i></span>
+            <div>
+                <span class="rider-section-kicker">Tu ruta</span>
+                <h2>Mis entregas</h2>
+                <p>Revisa el estado y las indicaciones de cada pedido asignado.</p>
+            </div>
+            <span class="rider-count" th:text="|${#lists.size(deliveries)} ${#lists.size(deliveries) == 1 ? 'entrega' : 'entregas'}|"></span>
+        </header>
+        <div class="rider-delivery-list" th:if="${!#lists.isEmpty(deliveries)}">
+            <article class="rider-delivery-card" th:each="delivery : ${deliveries}">
+                <div class="rider-delivery-top">
+                    <span class="rider-order-number"><i class="bi bi-receipt"></i> Pedido <strong th:text="|#${delivery.pedido.id}|"></strong></span>
+                    <span class="rider-status-pill"
+                          th:classappend="${delivery.estadoEntrega == 'En camino'} ? ' is-active' : (${delivery.estadoEntrega == 'Entregado'} ? ' is-complete' : ' is-waiting')"
+                          th:text="${delivery.estadoEntrega}"></span>
+                </div>
+                <div class="rider-delivery-details">
+                    <div class="rider-detail">
+                        <span class="rider-detail-icon"><i class="bi bi-shop"></i></span>
+                        <div><small>Restaurante</small><strong th:text="${delivery.pedido.restaurante.nombre}"></strong></div>
+                    </div>
+                    <div class="rider-detail">
+                        <span class="rider-detail-icon"><i class="bi bi-person"></i></span>
+                        <div><small>Cliente</small><strong th:text="|${delivery.pedido.cliente.usuario.nombre} ${delivery.pedido.cliente.usuario.apellido}|"></strong></div>
+                    </div>
+                    <div class="rider-detail">
+                        <span class="rider-detail-icon"><i class="bi bi-geo-alt"></i></span>
+                        <div><small>Dirección de entrega</small><strong th:text="${delivery.pedido.cliente.direccion} ?: 'Dirección no registrada'"></strong></div>
+                    </div>
+                </div>
+                <div class="rider-delivery-footer">
+                    <div class="rider-location-note" th:if="${delivery.latitudRepartidor != null}">
+                        <i class="bi bi-crosshair"></i>
+                        <span th:text="|Ubicación compartida: ${delivery.latitudRepartidor}, ${delivery.longitudRepartidor}|"></span>
+                    </div>
+                    <span class="rider-location-note" th:if="${delivery.estadoEntrega != 'En camino' and delivery.latitudRepartidor == null}">
+                        <i class="bi bi-info-circle"></i> La ubicación se comparte durante la ruta
+                    </span>
+                    <div class="rider-delivery-actions" th:if="${delivery.estadoEntrega == 'En camino'}">
+                        <a class="btn rider-button rider-button-light"
+                           th:href="@{/orders/{id}/tracking(id=${delivery.pedido.id})}">
+                            <i class="bi bi-map"></i> Ver ruta
+                        </a>
+                        <form th:action="@{/rider/deliveries/{id}/location(id=${delivery.id})}" method="post" data-location-form>
+                            <input type="hidden" name="latitude"><input type="hidden" name="longitude">
+                            <button class="btn rider-button rider-button-dark" type="submit" data-location-button>
+                                <i class="bi bi-crosshair"></i> Compartir ubicación
+                            </button>
+                        </form>
+                        <form th:action="@{/rider/deliveries/{id}/finish(id=${delivery.id})}" method="post">
+                            <button class="btn rider-button rider-button-success" type="submit">
+                                <i class="bi bi-check2-circle"></i> Marcar entregado
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </article>
+        </div>
+        <div class="rider-empty-state" th:if="${#lists.isEmpty(deliveries)}">
+            <span><i class="bi bi-bicycle"></i></span>
+            <h3>Aún no tienes entregas asignadas</h3>
+            <p>Cuando aceptes un pedido, aquí verás la ruta y los datos necesarios para entregarlo.</p>
+        </div>
+    </section>
+
+    <section class="rider-section" th:if="${rider.disponible}">
+        <header class="rider-section-heading">
+            <span class="rider-section-icon is-green"><i class="bi bi-lightning-charge"></i></span>
+            <div>
+                <span class="rider-section-kicker">Oportunidades</span>
+                <h2>Entregas disponibles</h2>
+                <p>Elige un pedido para agregarlo a tu ruta.</p>
+            </div>
+            <span class="rider-count" th:text="|${#lists.size(pendingDeliveries)} ${#lists.size(pendingDeliveries) == 1 ? 'pedido' : 'pedidos'}|"></span>
+        </header>
+        <div class="rider-delivery-list" th:if="${!#lists.isEmpty(pendingDeliveries)}">
+            <article class="rider-delivery-card rider-pending-card" th:each="delivery : ${pendingDeliveries}">
+                <div class="rider-delivery-top">
+                    <span class="rider-order-number"><i class="bi bi-receipt"></i> Pedido <strong th:text="|#${delivery.pedido.id}|"></strong></span>
+                    <span class="rider-order-total" th:text="${#numbers.formatCurrency(delivery.pedido.total)}"></span>
+                </div>
+                <div class="rider-delivery-details">
+                    <div class="rider-detail">
+                        <span class="rider-detail-icon"><i class="bi bi-shop"></i></span>
+                        <div><small>Recoger en</small><strong th:text="${delivery.pedido.restaurante.nombre}"></strong></div>
+                    </div>
+                    <div class="rider-detail">
+                        <span class="rider-detail-icon"><i class="bi bi-person"></i></span>
+                        <div><small>Entregar a</small><strong th:text="|${delivery.pedido.cliente.usuario.nombre} ${delivery.pedido.cliente.usuario.apellido}|"></strong></div>
+                    </div>
+                    <div class="rider-detail">
+                        <span class="rider-detail-icon"><i class="bi bi-geo-alt"></i></span>
+                        <div><small>Destino</small><strong th:text="${delivery.pedido.cliente.direccion} ?: 'Dirección no registrada'"></strong></div>
+                    </div>
+                </div>
+                <div class="rider-delivery-footer">
+                    <span class="rider-location-note"><i class="bi bi-clock"></i> Lista para asignar</span>
+                    <form th:action="@{/rider/deliveries/{id}/take(id=${delivery.id})}" method="post">
+                        <button class="btn rider-button rider-button-primary" type="submit">
+                            <i class="bi bi-bicycle"></i> Aceptar entrega
+                        </button>
+                    </form>
+                </div>
+            </article>
+        </div>
+        <div class="rider-empty-state rider-empty-available" th:if="${#lists.isEmpty(pendingDeliveries)}">
+            <span><i class="bi bi-check2-circle"></i></span>
+            <h3>Por ahora no hay pedidos pendientes</h3>
+            <p>Cuando haya una nueva entrega disponible, aparecerá aquí para que puedas aceptarla.</p>
+        </div>
+    </section>
+</main>
+<div th:replace="~{fragments/layout :: footer}"></div>
+<script th:src="@{/js/rider-location.js}" defer></script>
+</body>
+</html>

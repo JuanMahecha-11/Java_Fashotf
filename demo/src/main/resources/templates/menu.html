@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout-head :: head}"></head>
+<body class="php-app">
+<div th:replace="~{fragments/layout :: navbar}"></div>
+<main class="page-shell">
+    <div class="top-bar">
+        <div><span class="eyebrow"><i class="bi bi-egg-fried"></i> Catálogo Fashotf</span><h1>Encuentra tu próximo favorito</h1></div>
+        <a class="btn btn-primary" th:href="@{/orders/new}" sec:authorize="hasRole('CLIENTE')">
+            <i class="bi bi-bag-plus"></i> Hacer pedido
+        </a>
+        <a class="btn btn-primary" th:href="@{/login}" sec:authorize="!isAuthenticated()">
+            <i class="bi bi-person"></i> Inicia sesión para pedir
+        </a>
+    </div>
+    <section class="fashot-categories mb-4">
+        <div class="fashot-chip-row" aria-label="Filtrar productos">
+            <button class="fashot-chip active" type="button" data-category="all" aria-pressed="true">Todos</button>
+            <button class="fashot-chip" type="button" data-category="burger" aria-pressed="false">Burgers</button>
+            <button class="fashot-chip" type="button" data-category="pizza" aria-pressed="false">Pizzas</button>
+            <button class="fashot-chip" type="button" data-category="sushi" aria-pressed="false">Sushi</button>
+            <button class="fashot-chip" type="button" data-category="pollo" aria-pressed="false">Pollo</button>
+            <button class="fashot-chip" type="button" data-category="bebida" aria-pressed="false">Bebidas</button>
+            <button class="fashot-chip" type="button" data-category="postre" aria-pressed="false">Postres</button>
+        </div>
+    </section>
+    <div class="fashot-product-grid" id="productsGrid">
+        <article class="fashot-product-card" th:each="product, productStat : ${products}"
+                 th:attr="data-category=${#strings.toLowerCase(product.nombre + ' ' + product.restaurante.nombre + ' ' + (product.descripcion ?: ''))}">
+            <div class="fashot-product-image">
+                <img th:src="${#strings.isEmpty(product.imagen) ? productImages[productStat.index % #lists.size(productImages)] : product.imagen}"
+                     th:alt="${product.nombre}" loading="lazy">
+                <span th:text="${#strings.containsIgnoreCase(product.nombre, 'burger') or #strings.containsIgnoreCase(product.nombre, 'hamburguesa') ? 'Burgers' : (#strings.containsIgnoreCase(product.nombre, 'pizza') ? 'Pizza' : 'Favorito Fashot')}">Favorito Fashot</span>
+            </div>
+            <div class="fashot-product-body">
+                <small th:text="${product.restaurante.nombre}"></small>
+                <h2 th:text="${product.nombre}"></h2>
+                <p th:text="${product.descripcion ?: 'Una opción deliciosa para tu próximo pedido.'}"></p>
+                <div>
+                    <strong th:text="${#numbers.formatCurrency(product.precio)}"></strong>
+                    <a th:href="@{/orders/new(product=${product.id})}" sec:authorize="hasRole('CLIENTE')"
+                       th:attr="aria-label=|Pedir ${product.nombre}|"><i class="bi bi-plus-lg"></i></a>
+                    <a th:href="@{/login}" sec:authorize="!isAuthenticated()" th:attr="aria-label=|Inicia sesión para pedir ${product.nombre}|">
+                        <i class="bi bi-plus-lg"></i>
+                    </a>
+                </div>
+            </div>
+        </article>
+        <p class="fashot-empty" th:if="${#lists.isEmpty(products)}">No hay productos disponibles actualmente.</p>
+    </div>
+</main>
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

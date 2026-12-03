@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout-head :: head}"></head>
+<body class="php-app">
+<div th:replace="~{fragments/layout :: navbar}"></div>
+<main class="page-shell">
+    <div class="top-bar"><div><span class="eyebrow"><i class="bi bi-star"></i> Calidad</span><h1>Calificaciones</h1></div></div>
+    <div class="data-panel table-responsive">
+        <table class="table mb-0"><thead><tr><th>Fecha</th><th>Cliente</th><th>Puntuación</th><th>Comentario</th></tr></thead>
+            <tbody>
+            <tr th:each="review : ${reviews}">
+                <td th:text="${#temporals.format(review.fecha, 'dd/MM/yyyy HH:mm')}"></td>
+                <td th:text="|${review.cliente.usuario.nombre} ${review.cliente.usuario.apellido}|"></td>
+                <td><span th:text="|${review.puntuacion} / 5|"></span> <i class="bi bi-star-fill text-warning"></i></td>
+                <td th:text="${review.comentario}"></td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(reviews)}"><td colspan="4" class="empty-state">Todavía no hay calificaciones.</td></tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

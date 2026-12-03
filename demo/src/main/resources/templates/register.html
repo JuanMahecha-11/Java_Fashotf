@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout-head :: head}"></head>
+<body class="php-app">
+<div th:replace="~{fragments/layout :: navbar}"></div>
+<main class="page-shell auth-screen">
+    <div class="auth-layout-card">
+        <div class="auth-form-panel">
+            <a class="auth-brand" th:href="@{/}"><i class="bi bi-lightning-charge-fill"></i> FASHOTF<span>.</span></a>
+            <div class="auth-tabs" role="tablist" aria-label="Tipo de registro">
+                <a class="active" th:href="@{/register}" aria-current="page">Cliente</a>
+                <a th:href="@{/register/rider}">Repartidor</a>
+                <a th:href="@{/register/restaurant}">Restaurante</a>
+            </div>
+            <div class="auth-heading">
+                <span class="auth-kicker">Únete a Fashotf</span>
+                <h1>Crea tu cuenta</h1>
+                <p>Regístrate gratis y disfruta del menú Fashotf.</p>
+            </div>
+            <div class="auth-alert" role="alert" th:if="${param.csrfError}">
+                <i class="bi bi-exclamation-circle-fill"></i><span>El formulario venció o expiró. Recarga la página y envíalo nuevamente.</span>
+            </div>
+            <div class="auth-alert" role="alert" th:if="${registrationError}">
+                <i class="bi bi-exclamation-circle-fill"></i><span th:text="${registrationError}"></span>
+            </div>
+            <form th:action="@{/register}" th:object="${form}" method="post">
+                <div class="auth-field">
+                    <label for="nombreCompleto">Nombre completo</label>
+                    <div><i class="bi bi-person"></i><input id="nombreCompleto" type="text" th:field="*{nombreCompleto}" placeholder="Juan García" autocomplete="name" required></div>
+                    <div class="text-danger small" th:errors="*{nombreCompleto}"></div>
+                </div>
+                <div class="auth-field">
+                    <label for="correo">Correo electrónico</label>
+                    <div><i class="bi bi-envelope"></i><input id="correo" type="email" th:field="*{correo}" placeholder="tu@correo.com" autocomplete="email" required></div>
+                    <div class="text-danger small" th:errors="*{correo}"></div>
+                </div>
+                <div class="auth-field">
+                    <label for="telefono">Teléfono</label>
+                    <div><i class="bi bi-phone"></i><input id="telefono" type="tel" th:field="*{telefono}" placeholder="300 555 1234" autocomplete="tel" maxlength="20" required></div>
+                    <div class="text-danger small" th:errors="*{telefono}"></div>
+                </div>
+                <div class="auth-field">
+                    <label for="direccion">Dirección de entrega</label>
+                    <div><i class="bi bi-geo-alt"></i><input id="direccion" type="text" th:field="*{direccion}" placeholder="Calle 100 # 15-20" autocomplete="street-address" required></div>
+                    <div class="text-danger small" th:errors="*{direccion}"></div>
+                </div>
+                <div class="auth-field">
+                    <label for="contrasena">Contraseña (mínimo 8 caracteres)</label>
+                    <div><i class="bi bi-lock"></i><input id="contrasena" type="password" th:field="*{contrasena}" autocomplete="new-password" minlength="8" required></div>
+                    <div class="text-danger small" th:errors="*{contrasena}"></div>
+                </div>
+                <div class="auth-field">
+                    <label for="confirmacion">Confirmar contraseña</label>
+                    <div><i class="bi bi-lock-fill"></i><input id="confirmacion" type="password" th:field="*{confirmacion}" autocomplete="new-password" required></div>
+                    <div class="text-danger small" th:errors="*{confirmacion}"></div>
+                </div>
+                <div class="auth-terms">
+                    <label><input type="checkbox" th:field="*{terminos}" required>
+                        <span>Acepto los <a href="#terminos">Términos</a> y la <a href="#privacidad">Política de Privacidad</a>.</span>
+                    </label>
+                    <div class="text-danger small" th:errors="*{terminos}"></div>
+                </div>
+                <button type="submit" class="btn btn-primary w-100 auth-submit"><i class="bi bi-person-plus-fill"></i> Crear cuenta</button>
+            </form>
+            <p class="auth-signup">¿Ya tienes una cuenta? <a th:href="@{/login}">Inicia sesión</a></p>
+        </div>
+        <aside class="auth-benefits">
+            <span class="auth-benefits-logo"><i class="bi bi-lightning-charge-fill"></i> FASHOTF</span>
+            <div>
+                <i class="bi bi-egg-fried auth-benefits-icon"></i>
+                <h2>Tu próximo<br><em>favorito te espera</em></h2>
+                <p>Una cuenta te permite explorar los restaurantes y gestionar tus pedidos.</p>
+                <ul>
+                    <li><i class="bi bi-shop"></i> Descubre el menú disponible</li>
+                    <li><i class="bi bi-receipt"></i> Conserva tu historial de pedidos</li>
+                    <li><i class="bi bi-geo-alt"></i> Agrega una dirección de entrega</li>
+                    <li><i class="bi bi-shield-check"></i> Contraseña protegida con BCrypt</li>
+                </ul>
+            </div>
+        </aside>
+    </div>
+</main>
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

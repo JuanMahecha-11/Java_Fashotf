@@ -1,0 +1,44 @@
+project:
+  scope_path: "demo"
+  loc: 18
+  languages: [Java]
+  git: true
+  structure:
+    ".mvn": "Maven wrapper support"
+    "src": "Application source and resources"
+    "target": "Existing Maven build output, excluded from source analysis"
+  notes: "Small existing Java/Maven project targeted to receive a bounded PHP restaurant/order workflow migration from a read-only ZIP archive."
+
+assessment:
+  change_type: rewrite
+  rationale: |
+    The request migrates an existing PHP application into the existing Java project,
+    changing the implementation language and application stack. Coarse recon found
+    a single Maven project with 18 nonblank Java LOC; semantic analysis is delegated.
+  transformations:
+    - fromStack: PHP
+      fromStackVersion: unspecified
+      toStack: Spring Boot MVC
+      toStackVersion: unspecified
+  grouping_needed: false
+  deep_planning: undecided
+
+progress_sync:
+  run_id: 2bd97b9d-b59f-4d54-966b-829aac0a93ee
+  grouping_mode: none
+  execution_mode: saved
+  plan_start_time: 2026-11-26T05:19:04Z
+  plan_completed_time: null
+  execution_start_time: null
+  execution_completed_time: null
+  validation_start_time: null
+  validation_completed_time: null
+  total_phases: null
+  completed_phases: 0
+  total_modules: 1
+  completed_modules: 0
+  total_tasks: null
+  completed_tasks: 0
+  total_commits: null
+  build_verified: false
+  test_verified: false

@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout-head :: head}"></head>
+<body class="php-app">
+<div th:replace="~{fragments/layout :: navbar}"></div>
+<main class="page-shell narrow-shell">
+    <div class="top-bar"><div><span class="eyebrow">Administración</span><h1 th:text="${form.id == null ? 'Crear usuario' : 'Editar usuario'}"></h1></div></div>
+    <div th:if="${formError}" class="alert alert-danger" role="alert" th:text="${formError}"></div>
+    <form class="data-panel form-grid" th:action="@{/admin/users/save}" th:object="${form}" method="post">
+        <input type="hidden" th:field="*{id}">
+        <label>Nombre<input class="form-control" th:field="*{nombre}" maxlength="100" required></label>
+        <label>Apellido<input class="form-control" th:field="*{apellido}" maxlength="100" required></label>
+        <label>Correo<input class="form-control" type="email" th:field="*{correo}" maxlength="150" required></label>
+        <label>Teléfono<input class="form-control" th:field="*{telefono}" maxlength="30"></label>
+        <label>Rol<select class="form-select" th:field="*{roleId}" required>
+            <option value="">Selecciona un rol</option><option th:each="role : ${roles}" th:value="${role.id}" th:text="${role.tipoRol}"></option>
+        </select></label>
+        <label>Dirección (obligatoria para clientes)<input class="form-control" th:field="*{direccion}" maxlength="255"></label>
+        <label><span th:text="${form.id == null ? 'Contraseña (mínimo 8 caracteres)' : 'Nueva contraseña (opcional)'}"></span>
+            <input class="form-control" type="password" th:field="*{contrasena}" th:required="${form.id == null}" minlength="8" maxlength="72" autocomplete="new-password">
+        </label>
+        <label class="form-check"><input class="form-check-input" type="checkbox" th:field="*{estado}"><span class="form-check-label">Cuenta activa</span></label>
+        <div class="d-flex gap-2">
+            <button class="btn btn-primary" type="submit">Guardar usuario</button>
+            <a class="btn btn-outline-secondary" th:href="@{/admin}">Cancelar</a>
+        </div>
+    </form>
+</main>
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout-head :: head}"></head>
+<body class="php-app">
+<div th:replace="~{fragments/layout :: navbar}"></div>
+<main class="page-shell order-page">
+    <section class="order-hero">
+        <div>
+            <span class="eyebrow"><i class="bi bi-bag-heart"></i> Un antojo, a tu puerta</span>
+            <h1>Arma tu pedido</h1>
+            <p>Elige algo delicioso y nosotros nos encargamos del resto.</p>
+        </div>
+        <div class="order-hero-steps" aria-label="Pasos para pedir">
+            <span class="is-current"><i class="bi bi-1-circle-fill"></i> Elige</span>
+            <i class="bi bi-chevron-right"></i><span><i class="bi bi-2-circle"></i> Confirma</span>
+        </div>
+    </section>
+
+    <div class="alert alert-danger order-alert" th:if="${orderError}" role="alert">
+        <i class="bi bi-exclamation-circle-fill me-2"></i><span th:text="${orderError}"></span>
+    </div>
+
+    <div class="order-layout">
+        <section class="order-form-card">
+            <div class="order-card-heading">
+                <span class="order-card-icon"><i class="bi bi-fork-knife"></i></span>
+                <div><span class="eyebrow">Tu pedido</span><h2>Selecciona un producto</h2></div>
+            </div>
+            <div class="order-empty-products" th:if="${#lists.isEmpty(products)}">
+                <i class="bi bi-shop-window"></i>
+                <strong>Por ahora no hay productos disponibles</strong>
+                <span>Vuelve a explorar el menú más tarde.</span>
+                <a class="btn btn-outline-primary mt-2" th:href="@{/menu}">Explorar el menú</a>
+            </div>
+            <form th:action="@{/orders}" th:object="${form}" method="post" id="orderForm"
+                  th:unless="${#lists.isEmpty(products)}">
+                <div class="order-form-group">
+                    <label class="form-label" for="productId">Producto</label>
+                    <select class="form-select form-select-lg" id="productId" th:field="*{productId}" required>
+                        <option value="">Selecciona un producto</option>
+                        <option th:each="product : ${products}" th:value="${product.id}"
+                                th:attr="data-price=${product.precio},data-stock=${product.stock},data-restaurant=${product.restaurante.nombre}"
+                                th:text="|${product.nombre} · ${#numbers.formatCurrency(product.precio)}|"></option>
+                    </select>
+                    <div class="text-danger small" th:errors="*{productId}"></div>
+                    <div class="order-field-help"><i class="bi bi-info-circle"></i> Cada pedido corresponde a un restaurante. Para otro restaurante, crea un pedido separado.</div>
+                </div>
+                <div class="order-fields-row">
+                    <div class="order-form-group">
+                        <label class="form-label" for="cantidad">Cantidad</label>
+                        <div class="order-quantity-control">
+                            <i class="bi bi-box-seam"></i>
+                            <input class="form-control" id="cantidad" type="number" min="1" th:field="*{cantidad}" required>
+                        </div>
+                        <div class="text-danger small" th:errors="*{cantidad}"></div>
+                        <small class="order-stock-note" id="stockNote">Selecciona un producto para ver su disponibilidad.</small>
+                    </div>
+                    <div class="order-form-group">
+                        <label class="form-label" for="metodoPago">Método de pago</label>
+                        <select class="form-select" id="metodoPago" th:field="*{metodoPago}">
+                            <option value="Efectivo">Efectivo</option>
+                            <option value="Tarjeta">Tarjeta (registro, sin pasarela de pago)</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="order-assurance">
+                    <i class="bi bi-shield-check"></i>
+                    <span>Pedido protegido <small>El pago quedará pendiente hasta la entrega.</small></span>
+                </div>
+                <div class="order-form-actions">
+                    <button class="btn btn-primary btn-lg" type="submit"><i class="bi bi-bag-check me-2"></i>Confirmar pedido</button>
+                    <a class="btn btn-link text-secondary" th:href="@{/menu}">Seguir explorando</a>
+                </div>
+            </form>
+        </section>
+
+        <aside class="order-summary-card">
+            <div class="order-summary-heading"><i class="bi bi-receipt-cutoff"></i><h2>Resumen</h2></div>
+            <div class="order-summary-product">
+                <span class="order-summary-icon"><i class="bi bi-egg-fried"></i></span>
+                <div><strong id="summaryProduct">Selecciona un producto</strong><small id="summaryRestaurant">Tu elección aparecerá aquí</small></div>
+            </div>
+            <div class="order-summary-line"><span>Producto</span><strong id="summarySubtotal">$ 0</strong></div>
+            <div class="order-summary-line"><span>IVA (19%)</span><strong id="summaryTax">$ 0</strong></div>
+            <div class="order-summary-total"><span>Total estimado</span><strong id="summaryTotal">$ 0</strong></div>
+            <p class="order-summary-note"><i class="bi bi-info-circle"></i> El valor final incluye el IVA. El envío se coordina según la dirección de tu cuenta.</p>
+            <div class="order-summary-perk"><i class="bi bi-stars"></i><span>¡Gracias por pedir en Fashotf!</span></div>
+        </aside>
+    </div>
+</main>
+<div th:replace="~{fragments/layout :: footer}"></div>
+<script defer th:src="@{/js/order-form.js}"></script>
+</body>
+</html>

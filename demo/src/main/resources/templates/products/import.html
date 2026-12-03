@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout-head :: head}"></head>
+<body class="php-app">
+<div th:replace="~{fragments/layout :: navbar}"></div>
+<main class="container py-4">
+    <div class="row justify-content-center"><div class="col-lg-8">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+                <h1 class="h3">Carga masiva de productos</h1>
+                <p class="text-secondary">Sube un CSV UTF-8 de hasta 5 MB. Se guardarán las filas válidas y el reporte señalará cada fila inválida.</p>
+                <p><a th:href="@{/ejemplos/productos.csv}">Descargar CSV de ejemplo</a></p>
+                <form th:action="@{/products/import}" method="post" enctype="multipart/form-data">
+                    <label class="form-label" for="archivo">Archivo CSV</label>
+                    <input class="form-control mb-3" id="archivo" name="archivo" type="file" accept=".csv,text/csv" required>
+                    <div class="d-flex gap-2">
+                        <button class="btn btn-danger" type="submit">Importar productos</button>
+                        <a class="btn btn-outline-secondary" th:href="@{/products}">Volver a productos</a>
+                    </div>
+                </form>
+                <section class="mt-4" th:if="${report}">
+                    <div class="alert alert-success">
+                        <strong th:text="|Productos guardados: ${report.guardadas}|"></strong>
+                        <span th:text="| · Filas con errores: ${#lists.size(report.errores)}|"></span>
+                    </div>
+                    <div class="alert alert-warning" th:if="${!#lists.isEmpty(report.errores)}">
+                        <h2 class="h6">Filas que requieren corrección</h2>
+                        <ul class="mb-0"><li th:each="error : ${report.errores}" th:text="${error}"></li></ul>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </div></div>
+</main>
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

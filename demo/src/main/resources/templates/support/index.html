@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout-head :: head}"></head>
+<body class="php-app">
+<div th:replace="~{fragments/layout :: navbar}"></div>
+<main class="page-shell support-page">
+    <section class="support-hero">
+        <div>
+            <span class="eyebrow"><i class="bi bi-chat-square-heart"></i> Estamos para ayudarte</span>
+            <h1>Ayuda y PQRS</h1>
+            <p>Cuéntanos qué necesitas. Nuestro equipo revisará tu solicitud y podrás seguir su respuesta desde aquí.</p>
+        </div>
+        <div class="support-hero-icon" aria-hidden="true"><i class="bi bi-headset"></i></div>
+    </section>
+    <div class="alert alert-success support-alert" th:if="${success}" role="status">
+        <i class="bi bi-check-circle-fill"></i><span th:text="${success}"></span>
+    </div>
+    <div class="alert alert-danger support-alert" th:if="${error}" role="alert">
+        <i class="bi bi-exclamation-circle-fill"></i><span th:text="${error}"></span>
+    </div>
+
+    <div class="support-layout" th:classappend="${administrator} ? ' is-admin'">
+        <section class="support-card support-create" sec:authorize="!hasRole('ADMINISTRADOR')">
+            <div class="support-card-heading">
+                <span class="support-card-icon"><i class="bi bi-pencil-square"></i></span>
+                <div><span class="eyebrow">Atención personalizada</span><h2>Crear una solicitud</h2></div>
+            </div>
+            <p class="support-intro">Selecciona el tipo de solicitud y describe el caso con el mayor detalle posible.</p>
+            <form th:action="@{/support}" th:object="${claimForm}" method="post" class="support-form">
+                <div class="support-form-group">
+                    <label for="tipo">Tipo de solicitud</label>
+                    <select class="form-select" id="tipo" th:field="*{tipo}">
+                        <option th:each="type : ${types}" th:value="${type}" th:text="${type}"></option>
+                    </select>
+                    <div class="text-danger small" th:errors="*{tipo}"></div>
+                </div>
+                <div class="support-form-group">
+                    <label for="descripcion">¿Cómo podemos ayudarte?</label>
+                    <textarea class="form-control" id="descripcion" rows="5" th:field="*{descripcion}"
+                              maxlength="2000" placeholder="Escribe aquí los detalles de tu solicitud..." required></textarea>
+                    <div class="support-input-hint"><span>Máximo 2000 caracteres</span><i class="bi bi-lock"></i> Solo el equipo de soporte revisa tu caso</div>
+                    <div class="text-danger small" th:errors="*{descripcion}"></div>
+                </div>
+                <button type="submit" class="btn btn-primary support-submit"><i class="bi bi-send me-2"></i>Enviar solicitud</button>
+            </form>
+        </section>
+
+        <aside class="support-help-card" sec:authorize="!hasRole('ADMINISTRADOR')">
+            <span class="support-help-icon"><i class="bi bi-heart-pulse"></i></span>
+            <h2>Estamos contigo</h2>
+            <p>Tu experiencia importa. Envíanos una PQRS y nuestro equipo te ayudará a encontrar una solución.</p>
+            <div class="support-help-tip"><i class="bi bi-lightbulb"></i><span>Incluye el número de pedido si tu solicitud está relacionada con una compra.</span></div>
+            <div class="support-help-footer"><i class="bi bi-shield-check"></i> Atención segura y confidencial</div>
+        </aside>
+
+        <section class="support-card support-list">
+            <div class="support-card-heading support-list-heading">
+                <span class="support-card-icon"><i class="bi bi-inboxes"></i></span>
+                <div><span class="eyebrow" th:text="${administrator} ? 'Panel de atención' : 'Seguimiento'">Seguimiento</span>
+                    <h2 th:text="${administrator} ? 'Solicitudes recibidas' : 'Mis solicitudes'">Mis solicitudes</h2></div>
+                <span class="support-count" th:text="|${#lists.size(claims)} solicitudes|"></span>
+            </div>
+            <div class="table-responsive" th:if="${!#lists.isEmpty(claims)}">
+                <table class="table align-middle mb-0 support-table">
+                    <thead><tr><th>Fecha</th><th th:if="${administrator}">Usuario</th><th>Tipo</th><th>Descripción</th><th>Estado</th><th>Respuesta</th><th th:if="${administrator}">Acciones</th></tr></thead>
+                    <tbody>
+                    <tr th:each="claim : ${claims}">
+                        <td class="text-nowrap" th:text="${#temporals.format(claim.fechaReclamo, 'dd/MM/yyyy HH:mm')}"></td>
+                        <td th:if="${administrator}" th:text="${claim.usuario.correo}"></td>
+                        <td><span class="support-type" th:text="${claim.tipoReclamo}"></span></td>
+                        <td class="support-description" th:text="${claim.descripcion}"></td>
+                        <td><span class="history-status" th:text="${claim.estado}"
+                                  th:classappend="${claim.estado == 'Resuelto'} ? ' is-complete' : ' is-active'"></span></td>
+                        <td class="support-response" th:text="${claim.respuesta ?: 'Pendiente de respuesta'}"></td>
+                        <td th:if="${administrator}" class="support-admin-actions">
+                            <form th:if="${claim.estado != 'Resuelto'}" th:action="@{/support/{id}/reply(id=${claim.id})}" method="post">
+                                <label class="visually-hidden" th:for="|answer-${claim.id}|">Respuesta</label>
+                                <textarea class="form-control form-control-sm mb-2" th:id="|answer-${claim.id}|"
+                                          name="respuesta" maxlength="2000" placeholder="Escribe una respuesta..." required></textarea>
+                                <button class="btn btn-sm btn-primary" type="submit"><i class="bi bi-reply me-1"></i>Responder</button>
+                            </form>
+                            <form th:action="@{/support/{id}/delete(id=${claim.id})}" method="post" class="mt-2">
+                                <button class="btn btn-sm btn-outline-danger" type="submit"><i class="bi bi-trash me-1"></i>Eliminar</button>
+                            </form>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="support-empty" th:if="${#lists.isEmpty(claims)}">
+                <span><i class="bi bi-chat-square-text"></i></span>
+                <h3 th:text="${administrator} ? 'No hay solicitudes por revisar' : 'Aún no tienes solicitudes'"></h3>
+                <p th:if="${administrator}">Cuando un cliente o repartidor escriba, su caso aparecerá aquí.</p>
+                <p th:if="${!administrator}">Si necesitas ayuda, crea una solicitud y podrás consultar aquí su estado.</p>
+            </div>
+        </section>
+    </div>
+</main>
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

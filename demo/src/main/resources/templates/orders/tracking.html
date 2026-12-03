@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout-head :: head}"></head>
+<body class="php-app">
+<div th:replace="~{fragments/layout :: navbar}"></div>
+<main class="page-shell">
+    <div class="top-bar">
+        <div><span class="eyebrow"><i class="bi bi-geo-alt"></i> Seguimiento</span><h1 th:text="|Pedido #${order.id}|"></h1></div>
+        <a class="btn btn-secondary" th:href="@{/orders/{id}(id=${order.id})}">Volver al pedido</a>
+    </div>
+    <div class="role-panel">
+        <h2 class="h5 mb-1">Estado: <span th:text="${delivery.estadoEntrega}" data-delivery-status></span></h2>
+        <p class="mb-0 text-secondary">Restaurante: <strong th:text="${order.restaurante.nombre}"></strong> · Entrega a: <strong th:text="${order.cliente.direccion}"></strong></p>
+        <p class="small text-secondary mt-2 mb-0" data-location-updated>Esperando la ubicación del repartidor.</p>
+    </div>
+    <div id="trackingMap" class="tracking-map" aria-label="Mapa de seguimiento del pedido"></div>
+    <p class="small text-secondary mt-2" data-map-message>El mapa muestra las ubicaciones compartidas para este pedido.</p>
+    <form class="mt-3" th:if="${order.estado != 'Entregado' and order.estado != 'Cancelado'}"
+          th:action="@{/orders/{id}/customer-location(id=${order.id})}" method="post" data-customer-location-form>
+        <input type="hidden" name="latitude"><input type="hidden" name="longitude">
+        <button class="btn btn-outline-primary" type="submit" data-customer-location-button>Compartir mi ubicación de entrega</button>
+    </form>
+    <form class="mt-3" th:if="${rider and delivery.estadoEntrega == 'En camino'}"
+          th:action="@{/rider/deliveries/{id}/location(id=${delivery.id})}" method="post" data-location-form>
+        <input type="hidden" name="latitude"><input type="hidden" name="longitude">
+        <button class="btn btn-outline-primary" type="submit" data-location-button>Compartir mi ubicación como repartidor</button>
+    </form>
+</main>
+<div th:replace="~{fragments/layout :: footer}"></div>
+<script th:src="@{/js/tracking.js}" defer></script>
+<script th:if="${rider}" th:src="@{/js/rider-location.js}" defer></script>
+</body>
+</html>

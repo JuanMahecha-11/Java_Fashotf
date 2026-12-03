@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout-head :: head}"></head>
+<body class="php-app">
+<div th:replace="~{fragments/layout :: navbar}"></div>
+<main class="page-shell">
+    <div class="top-bar">
+        <div><span class="eyebrow"><i class="bi bi-geo-alt"></i> Rastreo en tiempo real</span>
+            <h1 th:if="${customer}">Tus pedidos activos</h1>
+            <h1 th:if="${rider}">Tu entrega en curso</h1>
+        </div>
+        <a class="btn btn-outline-secondary" th:href="@{/account}">Mi cuenta</a>
+    </div>
+    <section class="data-panel" th:if="${customer}">
+        <div class="table-responsive"><table class="table align-middle mb-0">
+            <thead><tr><th>Pedido</th><th>Restaurante</th><th>Fecha</th><th>Estado</th><th></th></tr></thead>
+            <tbody>
+            <tr th:each="order : ${orders}">
+                <td th:text="|#${order.id}|"></td>
+                <td th:text="${order.restaurante.nombre}"></td>
+                <td th:text="${#temporals.format(order.fechaPedido, 'dd/MM/yyyy HH:mm')}"></td>
+                <td><span class="badge rounded-pill text-bg-light" th:text="${order.estado}"></span></td>
+                <td><a class="btn btn-sm btn-primary" th:href="@{/orders/{id}/tracking(id=${order.id})}">Ver mapa y seguimiento</a></td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(orders)}"><td colspan="5" class="empty-state">
+                No tienes pedidos en curso. Puedes consultar tus compras en el <a th:href="@{/history}">historial</a>.
+            </td></tr>
+            </tbody>
+        </table></div>
+    </section>
+    <section class="data-panel" th:if="${rider}">
+        <div class="table-responsive"><table class="table align-middle mb-0">
+            <thead><tr><th>Pedido</th><th>Restaurante</th><th>Cliente</th><th>Estado</th><th></th></tr></thead>
+            <tbody>
+            <tr th:each="delivery : ${deliveries}">
+                <td th:text="|#${delivery.pedido.id}|"></td>
+                <td th:text="${delivery.pedido.restaurante.nombre}"></td>
+                <td th:text="|${delivery.pedido.cliente.usuario.nombre} ${delivery.pedido.cliente.usuario.apellido}|"></td>
+                <td><span class="badge rounded-pill text-bg-light" th:text="${delivery.estadoEntrega}"></span></td>
+                <td><a class="btn btn-sm btn-primary" th:href="@{/orders/{id}/tracking(id=${delivery.pedido.id})}">Ver mapa y compartir ubicación</a></td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(deliveries)}"><td colspan="5" class="empty-state">
+                No tienes entregas activas. Revisa las <a th:href="@{/rider}">entregas disponibles</a>.
+            </td></tr>
+            </tbody>
+        </table></div>
+    </section>
+</main>
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

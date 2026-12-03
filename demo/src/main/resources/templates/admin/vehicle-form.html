@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout-head :: head}"></head>
+<body class="php-app">
+<div th:replace="~{fragments/layout :: navbar}"></div>
+<main class="page-shell narrow-shell">
+    <div class="top-bar"><div><span class="eyebrow">Administración</span><h1 th:text="${form.id == null ? 'Agregar vehículo' : 'Editar vehículo'}"></h1></div></div>
+    <div th:if="${formError}" class="alert alert-danger" role="alert" th:text="${formError}"></div>
+    <form class="data-panel form-grid" th:action="@{/admin/vehicles/save}" th:object="${form}" method="post">
+        <input type="hidden" th:field="*{id}">
+        <label>Placa<input class="form-control" th:field="*{placa}" maxlength="20" required></label>
+        <label>Tipo<input class="form-control" th:field="*{tipo}" maxlength="50" placeholder="Moto, automóvil..." required></label>
+        <label>Marca<input class="form-control" th:field="*{marca}" maxlength="80"></label>
+        <label>Modelo<input class="form-control" th:field="*{modelo}" maxlength="80"></label>
+        <label>Repartidor<select class="form-select" th:field="*{riderId}" required>
+            <option value="">Selecciona un repartidor</option>
+            <option th:each="rider : ${riders}" th:value="${rider.id}" th:text="|${rider.usuario.nombre} ${rider.usuario.apellido}|"></option>
+        </select></label>
+        <label>Estado<select class="form-select" th:field="*{estado}">
+            <option th:each="state : ${vehicleStates}" th:value="${state}" th:text="${state}"></option>
+        </select></label>
+        <div class="d-flex gap-2"><button class="btn btn-primary" type="submit">Guardar vehículo</button><a class="btn btn-outline-secondary" th:href="@{/admin}">Cancelar</a></div>
+    </form>
+</main>
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

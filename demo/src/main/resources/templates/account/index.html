@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout-head :: head}"></head>
+<body class="php-app">
+<div th:replace="~{fragments/layout :: navbar}"></div>
+<main class="account-shell">
+    <header class="account-heading">
+        <div>
+            <span class="eyebrow"><i class="bi bi-person-fill"></i> Mi cuenta</span>
+            <h1 th:text="|Hola, ${account.user.nombre}|">Hola</h1>
+            <p>Tu perfil y actividad reciente en Fashotf.</p>
+        </div>
+        <a class="btn btn-primary" th:if="${account.customer}" th:href="@{/orders/new}">
+            <i class="bi bi-bag-plus me-2"></i>Nuevo pedido
+        </a>
+        <a class="btn btn-primary" th:if="${account.rider != null}" th:href="@{/rider}">
+            <i class="bi bi-bicycle me-2"></i>Ir a mis entregas
+        </a>
+    </header>
+    <div th:if="${success}" class="alert alert-success" role="status" th:text="${success}"></div>
+    <div th:if="${error}" class="alert alert-danger" role="alert" th:text="${error}"></div>
+
+    <div class="account-grid">
+        <section class="account-card account-profile">
+            <div class="account-avatar"><i class="bi bi-person-fill"></i></div>
+            <span class="account-role" th:text="${account.user.rol.tipoRol + ' Fashotf'}">Cliente Fashotf</span>
+            <div class="account-divider"></div>
+
+            <div class="account-detail">
+                <i class="bi bi-envelope"></i>
+                <div><small>Correo</small><span th:text="${account.user.correo}"></span></div>
+            </div>
+            <div class="account-detail">
+                <i class="bi bi-phone"></i>
+                <div><small>Teléfono</small><span th:text="${#strings.isEmpty(account.user.telefono) ? 'No registrado' : account.user.telefono}"></span></div>
+            </div>
+            <div class="account-detail" th:if="${account.customer}">
+                <i class="bi bi-geo-alt"></i>
+                <div><small>Dirección de entrega</small><span th:text="${account.client.direccion}"></span></div>
+            </div>
+            <div class="account-detail" th:if="${account.customer}">
+                <i class="bi bi-star"></i>
+                <div><small>Puntos Fashot</small><span th:text="|${account.client.puntosAcumulados} puntos|"></span></div>
+            </div>
+            <div class="account-detail" th:if="${account.rider != null}">
+                <i class="bi bi-bicycle"></i>
+                <div>
+                    <small>Vehículo asignado</small>
+                    <span th:if="${!#lists.isEmpty(account.vehicles)}"
+                          th:text="|${account.vehicles[0].tipo} · ${account.vehicles[0].placa}|"></span>
+                    <span th:if="${#lists.isEmpty(account.vehicles)}">Sin vehículo registrado</span>
+                </div>
+            </div>
+            <div class="account-detail" th:if="${account.rider != null}">
+                <i class="bi bi-activity"></i>
+                <div><small>Estado de repartidor</small><span th:text="${account.rider.disponible ? 'Disponible' : 'En ruta'}"></span></div>
+            </div>
+            <div class="account-detail" th:if="${account.rider != null}">
+                <i class="bi bi-star"></i>
+                <div><small>Calificación promedio</small><span th:text="${account.rider.calificacionPromedio}"></span></div>
+            </div>
+            <div class="account-detail" th:if="${!account.customer and account.rider == null}">
+                <i class="bi bi-shield-check"></i>
+                <div><small>Rol de acceso</small><span th:text="${account.user.rol.tipoRol}"></span></div>
+            </div>
+
+            <form class="account-contact-form" th:if="${account.customer or account.rider != null}"
+                  th:action="@{/account/contact}" th:object="${form}" method="post">
+                <label>Actualizar teléfono
+                    <input class="form-control" type="tel" th:field="*{telefono}" maxlength="10" inputmode="numeric"
+                           pattern="[0-9]{10}" placeholder="10 dígitos">
+                </label>
+                <label th:if="${account.customer}">Actualizar dirección de entrega
+                    <input class="form-control" th:field="*{direccion}" maxlength="255" required>
+                </label>
+                <button class="btn btn-outline-primary w-100" type="submit">Guardar mis datos</button>
+            </form>
+
+            <div class="account-divider account-divider-bottom"></div>
+            <form th:action="@{/logout}" method="post">
+                <button class="account-logout" type="submit"><i class="bi bi-box-arrow-right"></i> Cerrar sesión</button>
+            </form>
+        </section>
+
+        <section class="account-card account-activity" id="activity">
+            <div class="account-activity-heading">
+                <div>
+                    <span class="eyebrow">Actividad reciente</span>
+                    <h2 th:if="${account.customer}">Mis pedidos</h2>
+                    <h2 th:if="${account.rider != null}">Entregas recientes</h2>
+                    <h2 th:if="${!account.customer and account.rider == null}">Mi actividad</h2>
+                </div>
+                <a th:if="${account.customer or account.rider != null}" th:href="@{/history}">Ver historial</a>
+                <a th:if="${!account.customer and account.rider == null}" th:href="@{/admin}">Administrar</a>
+            </div>
+
+            <div th:if="${account.customer and !#lists.isEmpty(account.recentOrders)}" class="account-activity-list">
+                <article class="account-activity-row" th:each="order : ${account.recentOrders}">
+                    <div class="account-order-icon"><i class="bi bi-receipt"></i></div>
+                    <div class="account-order-main">
+                        <strong th:text="|Pedido #${order.id} · ${order.restaurante.nombre}|"></strong>
+                        <small th:text="${#temporals.format(order.fechaPedido, 'dd/MM/yyyy HH:mm')}"></small>
+                    </div>
+                    <div class="account-order-status">
+                        <span class="badge rounded-pill text-bg-light" th:text="${order.estado}"></span>
+                        <strong th:text="${#numbers.formatCurrency(order.total)}"></strong>
+                    </div>
+                    <a class="btn btn-sm btn-outline-primary" th:href="@{/orders/{id}(id=${order.id})}">Ver pedido</a>
+                    <a class="btn btn-sm btn-outline-secondary" th:if="${order.estado != 'Entregado' and order.estado != 'Cancelado'}"
+                       th:href="@{/orders/{id}/tracking(id=${order.id})}">Rastrear</a>
+                </article>
+            </div>
+            <div th:if="${account.rider != null and !#lists.isEmpty(account.recentDeliveries)}" class="account-activity-list">
+                <article class="account-activity-row" th:each="delivery : ${account.recentDeliveries}">
+                    <div class="account-order-icon"><i class="bi bi-bicycle"></i></div>
+                    <div class="account-order-main">
+                        <strong th:text="|Pedido #${delivery.pedido.id} · ${delivery.pedido.restaurante.nombre}|"></strong>
+                        <small th:text="|Entrega para ${delivery.pedido.cliente.usuario.nombre} ${delivery.pedido.cliente.usuario.apellido}|"></small>
+                    </div>
+                    <div class="account-order-status">
+                        <span class="badge rounded-pill text-bg-light" th:text="${delivery.estadoEntrega}"></span>
+                    </div>
+                    <a class="btn btn-sm btn-outline-primary" th:href="@{/orders/{id}/tracking(id=${delivery.pedido.id})}">Rastrear</a>
+                </article>
+            </div>
+            <div class="account-empty" th:if="${(account.customer and #lists.isEmpty(account.recentOrders)) or (account.rider != null and #lists.isEmpty(account.recentDeliveries))}">
+                <i class="bi" th:classappend="${account.customer ? ' bi-receipt' : ' bi-bicycle'}"></i>
+                <p th:if="${account.customer}">Aún no tienes pedidos.</p>
+                <p th:if="${account.rider != null}">Aún no tienes entregas asignadas.</p>
+                <a th:if="${account.customer}" th:href="@{/orders/new}">Haz tu primer pedido</a>
+                <a th:if="${account.rider != null}" th:href="@{/rider}">Ver entregas disponibles</a>
+            </div>
+            <div class="account-empty" th:if="${!account.customer and account.rider == null}">
+                <i class="bi bi-shield-check"></i><p>Tu cuenta está activa.</p>
+            </div>
+            <div class="account-activity-footer" th:if="${account.customer}">
+                <span th:text="|${account.orderCount} pedidos en total|"></span>
+            </div>
+        </section>
+    </div>
+</main>
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

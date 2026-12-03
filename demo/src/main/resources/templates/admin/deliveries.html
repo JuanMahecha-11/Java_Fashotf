@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout-head :: head}"></head>
+<body class="php-app">
+<div th:replace="~{fragments/layout :: navbar}"></div>
+<main class="page-shell">
+    <div class="top-bar"><div><span class="eyebrow"><i class="bi bi-bicycle"></i> Administración</span><h1>Entregas</h1></div></div>
+    <div class="alert alert-success" th:if="${success}" th:text="${success}"></div>
+    <div class="data-panel table-responsive">
+        <table class="table mb-0"><thead><tr><th>Entrega</th><th>Pedido</th><th>Restaurante</th><th>Cliente</th><th>Repartidor</th><th>Estado</th><th>Actualizar</th></tr></thead>
+            <tbody>
+            <tr th:each="delivery : ${deliveries}">
+                <td th:text="${delivery.id}"></td><td th:text="|#${delivery.pedido.id}|"></td>
+                <td th:text="${delivery.pedido.restaurante.nombre}"></td>
+                <td th:text="|${delivery.pedido.cliente.usuario.nombre} ${delivery.pedido.cliente.usuario.apellido}|"></td>
+                <td th:text="${delivery.repartidor == null ? 'Sin asignar' : delivery.repartidor.usuario.nombre + ' ' + delivery.repartidor.usuario.apellido}"></td>
+                <td th:text="${delivery.estadoEntrega}"></td>
+                <td><form class="d-flex gap-2" th:action="@{/admin/deliveries/status}" method="post">
+                    <input type="hidden" name="orderId" th:value="${delivery.pedido.id}">
+                    <select class="form-select form-select-sm" name="status">
+                        <option th:each="state : ${states}" th:value="${state}" th:text="${state}" th:selected="${state == delivery.estadoEntrega}"></option>
+                    </select><button class="btn btn-sm" type="submit">Guardar</button>
+                </form></td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(deliveries)}"><td colspan="7" class="empty-state">No hay entregas.</td></tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

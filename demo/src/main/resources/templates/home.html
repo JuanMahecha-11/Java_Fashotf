@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout-head :: head}"></head>
+<body class="php-app">
+<div th:replace="~{fragments/layout :: navbar}"></div>
+<div class="alert alert-success rounded-0 mb-0" th:if="${success}" th:text="${success}"></div>
+<div class="alert alert-success rounded-0 mb-0" th:if="${param.registered}">Cuenta creada. Inicia sesión para continuar.</div>
+
+<section class="fashot-hero">
+    <div class="fashot-hero-bg">
+        <span class="fashot-orb fashot-orb-one"></span>
+        <span class="fashot-orb fashot-orb-two"></span>
+        <span class="fashot-grid-overlay"></span>
+    </div>
+    <div class="container-fluid fashot-container fashot-hero-layout">
+        <div class="fashot-hero-content">
+            <span class="fashot-hero-badge"><i class="bi bi-lightning-charge-fill"></i> El sabor de Fashotf, en un solo lugar</span>
+            <h1>La comida que te <span>saca del estrés</span></h1>
+            <p>Descubre burgers, sushi, pizza y bebidas con entrega veloz, promociones del día y restaurantes que te encantan.</p>
+            <div class="fashot-hero-cta">
+                <a th:href="@{/menu}" class="btn btn-primary"><i class="bi bi-egg-fried"></i> Ver menú</a>
+                <a th:href="@{/#ofertas}" class="btn fashot-btn-secondary"><i class="bi bi-fire"></i> Ver ofertas</a>
+            </div>
+            <div class="fashot-hero-stats">
+                <div><strong th:text="${restaurantCount}">0</strong><small>Restaurantes</small></div>
+                <i></i>
+                <div><strong th:text="${orderCount}">0</strong><small>Pedidos realizados</small></div>
+                <i></i>
+                <div><strong th:text="${productCount}">0</strong><small>Productos</small></div>
+            </div>
+        </div>
+        <div class="fashot-hero-visual" aria-label="Vista previa del servicio Fashotf">
+            <div class="fashot-phone">
+                <div class="fashot-phone-screen">
+                    <div class="fashot-phone-header"><span>Fashotf</span><strong>¡Buen provecho!</strong></div>
+                    <div class="fashot-phone-map"><span class="fashot-pulse"></span><i class="bi bi-geo-alt-fill"></i><b><i class="bi bi-bicycle"></i></b></div>
+                    <div class="fashot-order-card">
+                        <img th:src="${productImages[0]}" alt="">
+                        <div><strong th:text="${#lists.isEmpty(products) ? 'Tu pedido favorito' : products[0].nombre}">Tu pedido favorito</strong>
+                            <small><span></span> Explora el menú disponible</small></div>
+                    </div>
+                </div>
+            </div>
+            <div class="fashot-floating-card fashot-card-a"><i class="bi bi-bicycle"></i> Pedidos a domicilio</div>
+            <div class="fashot-floating-card fashot-card-b"><i class="bi bi-shop"></i> Restaurantes locales</div>
+            <div class="fashot-floating-card fashot-card-c"><i class="bi bi-heart-fill"></i> Tus favoritos</div>
+        </div>
+    </div>
+</section>
+
+<section class="fashot-categories fashot-container container-fluid">
+    <div class="fashot-chip-row" aria-label="Filtrar productos por categoría">
+        <button class="fashot-chip active" type="button" data-category="all" aria-pressed="true">Todos</button>
+        <button class="fashot-chip" type="button" data-category="burger" aria-pressed="false"><i class="bi bi-emoji-heart-eyes"></i> Burgers</button>
+        <button class="fashot-chip" type="button" data-category="pizza" aria-pressed="false"><i class="bi bi-circle-fill"></i> Pizzas</button>
+        <button class="fashot-chip" type="button" data-category="sushi" aria-pressed="false"><i class="bi bi-flower1"></i> Sushi</button>
+        <button class="fashot-chip" type="button" data-category="pollo" aria-pressed="false"><i class="bi bi-egg-fried"></i> Pollo</button>
+        <button class="fashot-chip" type="button" data-category="ensalada" aria-pressed="false"><i class="bi bi-leaf"></i> Saludable</button>
+        <button class="fashot-chip" type="button" data-category="bebida" aria-pressed="false"><i class="bi bi-cup-straw"></i> Bebidas</button>
+        <button class="fashot-chip" type="button" data-category="postre" aria-pressed="false"><i class="bi bi-cake2"></i> Postres</button>
+    </div>
+</section>
+
+<section class="fashot-modules">
+    <div class="container-fluid fashot-container">
+        <div class="fashot-module-grid">
+            <a th:href="@{/menu}" class="fashot-module module-orange"><i class="bi bi-egg-fried"></i><span><strong>Menú a tu medida</strong><small>Descubre tus favoritos</small></span><b><i class="bi bi-arrow-right"></i></b></a>
+            <a th:href="@{/#ofertas}" class="fashot-module module-purple"><i class="bi bi-fire"></i><span><strong>Ofertas exclusivas</strong><small>Descuentos del día</small></span><b><i class="bi bi-arrow-right"></i></b></a>
+            <a th:href="@{/orders}" sec:authorize="hasAnyRole('CLIENTE','ADMINISTRADOR')" class="fashot-module module-teal"><i class="bi bi-receipt"></i><span><strong>Mis pedidos</strong><small>Consulta tu historial</small></span><b><i class="bi bi-arrow-right"></i></b></a>
+            <a th:href="@{/login}" sec:authorize="!isAuthenticated()" class="fashot-module module-teal"><i class="bi bi-person-heart"></i><span><strong>Inicia sesión</strong><small>Consulta tus pedidos</small></span><b><i class="bi bi-arrow-right"></i></b></a>
+            <a th:href="@{/register}" sec:authorize="!isAuthenticated()" class="fashot-module module-red"><i class="bi bi-person-plus"></i><span><strong>Únete a Fashotf</strong><small>Crea tu cuenta de cliente</small></span><b><i class="bi bi-arrow-right"></i></b></a>
+            <a th:href="@{/products}" sec:authorize="hasRole('ADMINISTRADOR')" class="fashot-module module-red"><i class="bi bi-gear"></i><span><strong>Administrar catálogo</strong><small>Productos de Fashotf</small></span><b><i class="bi bi-arrow-right"></i></b></a>
+        </div>
+    </div>
+</section>
+
+<section class="fashot-section fashot-popular" id="menu">
+    <div class="container-fluid fashot-container">
+        <div class="fashot-section-header">
+            <h2><i class="bi bi-lightning-charge-fill"></i> Populares</h2>
+            <a th:href="@{/menu}">Ver todo <i class="bi bi-arrow-right"></i></a>
+        </div>
+        <div class="fashot-product-grid" id="productsGrid">
+            <article class="fashot-product-card" th:each="product, productStat : ${products}"
+                     th:attr="data-category=${#strings.toLowerCase(product.nombre + ' ' + product.restaurante.nombre + ' ' + (product.descripcion ?: ''))}">
+                <div class="fashot-product-image">
+                    <img th:src="${#strings.isEmpty(product.imagen) ? productImages[productStat.index % #lists.size(productImages)] : product.imagen}"
+                         th:alt="${product.nombre}" loading="lazy">
+                    <span th:text="${#strings.containsIgnoreCase(product.nombre, 'burger') or #strings.containsIgnoreCase(product.nombre, 'hamburguesa') ? 'Burgers' : (#strings.containsIgnoreCase(product.nombre, 'pizza') ? 'Pizza' : 'Favorito Fashot')}">Favorito Fashot</span>
+                </div>
+                <div class="fashot-product-body">
+                    <small th:text="${product.restaurante.nombre}">Restaurante</small>
+                    <h3 th:text="${product.nombre}">Producto</h3>
+                    <p th:text="${product.descripcion ?: 'Una opción deliciosa para tu próximo pedido.'}"></p>
+                    <div>
+                        <strong th:text="${#numbers.formatCurrency(product.precio)}">$0</strong>
+                        <a th:href="@{/orders/new(product=${product.id})}" sec:authorize="hasRole('CLIENTE')" th:attr="aria-label=|Pedir ${product.nombre}|"><i class="bi bi-plus-lg"></i></a>
+                        <a th:href="@{/login}" sec:authorize="!isAuthenticated()" th:attr="aria-label=|Inicia sesión para pedir ${product.nombre}|"><i class="bi bi-plus-lg"></i></a>
+                    </div>
+                </div>
+            </article>
+            <p class="fashot-empty" th:if="${#lists.isEmpty(products)}">No hay productos disponibles actualmente.</p>
+        </div>
+    </div>
+</section>
+
+<section class="fashot-promo" id="ofertas">
+    <div class="container-fluid fashot-container">
+        <div class="fashot-promo-inner">
+            <div>
+                <span>PROMOCIÓN DE LA RED</span>
+                <h2>Ordena algo bueno<br><em>hoy mismo.</em></h2>
+                <p>Explora el catálogo Fashotf y encuentra tu próximo favorito.</p>
+                <a th:href="@{/menu}" class="btn btn-light"><i class="bi bi-bag-check"></i> Explorar menú</a>
+            </div>
+            <div class="fashot-promo-graphic"><i class="bi bi-percent"></i></div>
+        </div>
+    </div>
+</section>
+
+<section class="fashot-section fashot-restaurants">
+    <div class="container-fluid fashot-container">
+        <div class="fashot-section-header">
+            <h2><i class="bi bi-shop"></i> Restaurantes top</h2>
+            <a th:href="@{/menu}">Explorar <i class="bi bi-arrow-right"></i></a>
+        </div>
+        <div class="fashot-restaurant-grid">
+            <article class="fashot-restaurant-card" th:each="restaurant, restaurantStat : ${restaurants}">
+                <div>
+                    <img th:src="${restaurantImages[restaurantStat.index % #lists.size(restaurantImages)]}" th:alt="${restaurant.nombre}" loading="lazy">
+                    <span class="is-open">Activo</span>
+                </div>
+                <section>
+                    <h3 th:text="${restaurant.nombre}">Restaurante</h3>
+                    <p><i class="bi bi-clock"></i> <span th:text="${restaurant.horario ?: 'Horario no registrado'}"></span></p>
+                    <small><i class="bi bi-telephone"></i> <span th:text="${restaurant.telefono ?: 'Sin teléfono'}"></span></small>
+                    <a th:href="@{/menu}" class="btn btn-sm btn-outline-primary w-100 mt-3">Ver menú <i class="bi bi-arrow-up-right"></i></a>
+                </section>
+            </article>
+            <p class="fashot-empty" th:if="${#lists.isEmpty(restaurants)}">No hay restaurantes registrados.</p>
+        </div>
+    </div>
+</section>
+
+<section class="fashot-final-cta">
+    <div class="container-fluid fashot-container">
+        <div>
+            <h2>¿Listo para tu próxima comida?</h2>
+            <p>Ordena desde el catálogo conectado a la base de datos de Fashotf.</p>
+            <a th:href="@{/orders/new}" sec:authorize="hasRole('CLIENTE')" class="btn btn-primary"><i class="bi bi-cart2"></i> Pedir ahora</a>
+            <a th:href="@{/register}" sec:authorize="!isAuthenticated()" class="btn btn-primary"><i class="bi bi-person-plus"></i> Crear cuenta y pedir</a>
+        </div>
+    </div>
+</section>
+
+<section class="fashot-next-steps">
+    <div class="container-fluid fashot-container">
+        <div class="fashot-section-header">
+            <div><span class="eyebrow">Más formas de estar en Fashotf</span><h2>Tu próximo paso empieza aquí</h2></div>
+        </div>
+        <div class="fashot-next-step-grid">
+            <a th:href="@{/register/rider}" class="fashot-module module-teal">
+                <i class="bi bi-bicycle"></i>
+                <span><strong>Quiero ser repartidor</strong><small>Conecta tus recorridos con nuevas entregas.</small></span>
+                <b><i class="bi bi-arrow-up-right"></i></b>
+            </a>
+            <a th:href="@{/register/restaurant}" class="fashot-module module-red">
+                <i class="bi bi-shop"></i>
+                <span><strong>Registrar mi restaurante</strong><small>Solicita que tu cocina se una a Fashotf.</small></span>
+                <b><i class="bi bi-arrow-up-right"></i></b>
+            </a>
+        </div>
+    </div>
+</section>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout-head :: head}"></head>
+<body class="php-app">
+<div th:replace="~{fragments/layout :: navbar}"></div>
+<main class="page-shell management-page reports-management">
+    <div class="top-bar">
+        <div class="management-title">
+            <span class="eyebrow"><i class="bi bi-bar-chart-line"></i> Centro de información</span>
+            <h1>Reportes</h1>
+            <p>Consulta la actividad de pedidos, la distribución de usuarios y los ingresos por restaurante.</p>
+        </div>
+        <a class="btn btn-outline-secondary" th:href="@{/admin}"><i class="bi bi-arrow-left"></i> Volver a administración</a>
+    </div>
+
+    <section class="management-overview report-overview" aria-label="Resumen de reportes">
+        <article class="management-stat">
+            <span class="management-stat-icon is-orange"><i class="bi bi-receipt"></i></span>
+            <div><small>Estados de pedidos</small><strong th:text="${#lists.size(ordersByState)}">0</strong><span>Grupos disponibles en el informe</span></div>
+        </article>
+        <article class="management-stat">
+            <span class="management-stat-icon is-blue"><i class="bi bi-person-lines-fill"></i></span>
+            <div><small>Roles con usuarios</small><strong th:text="${#lists.size(usersByRole)}">0</strong><span>Distribución por tipo de cuenta</span></div>
+        </article>
+        <article class="management-stat">
+            <span class="management-stat-icon is-green"><i class="bi bi-cash-coin"></i></span>
+            <div><small>Restaurantes reportados</small><strong th:text="${#lists.size(revenueByRestaurant)}">0</strong><span>Ingresos consolidados por negocio</span></div>
+        </article>
+    </section>
+
+    <section class="management-section report-section">
+        <div class="management-section-heading">
+            <span class="management-section-icon is-orange"><i class="bi bi-receipt-cutoff"></i></span>
+            <div><span class="management-kicker">Operación</span><h2>Pedidos por estado</h2><p>Cantidad de pedidos y valor total agrupados según su estado.</p></div>
+            <a class="btn btn-outline-secondary" th:href="@{/admin/reports/export(type='orders')}"><i class="bi bi-download"></i> Descargar CSV</a>
+        </div>
+        <div class="table-responsive">
+            <table class="table align-middle mb-0 management-table">
+                <thead><tr><th>Estado</th><th>Pedidos</th><th>Valor total</th></tr></thead>
+                <tbody>
+                <tr th:each="row : ${ordersByState}">
+                    <td><span class="report-state"><i class="bi bi-circle-fill"></i><span th:text="${row[0]}"></span></span></td>
+                    <td><strong th:text="${row[1]}"></strong></td>
+                    <td class="management-price" th:text="${#numbers.formatCurrency(row[2])}"></td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(ordersByState)}"><td colspan="3">
+                    <div class="management-empty"><span><i class="bi bi-receipt"></i></span><div><strong>Sin pedidos para reportar</strong><p>Los resultados aparecerán cuando se registren pedidos.</p></div></div>
+                </td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="management-section report-section">
+        <div class="management-section-heading">
+            <span class="management-section-icon is-blue"><i class="bi bi-people"></i></span>
+            <div><span class="management-kicker">Comunidad</span><h2>Usuarios por rol</h2><p>Revisa cómo se distribuyen las cuentas registradas.</p></div>
+            <a class="btn btn-outline-secondary" th:href="@{/admin/reports/export(type='users')}"><i class="bi bi-download"></i> Descargar CSV</a>
+        </div>
+        <div class="table-responsive">
+            <table class="table align-middle mb-0 management-table">
+                <thead><tr><th>Rol</th><th>Usuarios</th></tr></thead>
+                <tbody>
+                <tr th:each="row : ${usersByRole}">
+                    <td><span class="report-role-icon"><i class="bi bi-person-badge"></i></span><strong th:text="${row[0]}"></strong></td>
+                    <td><span class="report-total" th:text="${row[1]}"></span></td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(usersByRole)}"><td colspan="2">
+                    <div class="management-empty"><span><i class="bi bi-people"></i></span><div><strong>Sin usuarios para reportar</strong><p>Los datos aparecerán cuando existan cuentas registradas.</p></div></div>
+                </td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="management-section report-section">
+        <div class="management-section-heading">
+            <span class="management-section-icon is-green"><i class="bi bi-cash-stack"></i></span>
+            <div><span class="management-kicker">Resultados</span><h2>Ingresos por restaurante</h2><p>Pedidos completados e ingresos agrupados por restaurante.</p></div>
+            <a class="btn btn-outline-secondary" th:href="@{/admin/reports/export(type='revenue')}"><i class="bi bi-download"></i> Descargar CSV</a>
+        </div>
+        <div class="table-responsive">
+            <table class="table align-middle mb-0 management-table">
+                <thead><tr><th>ID</th><th>Restaurante</th><th>Pedidos</th><th>Ingresos</th></tr></thead>
+                <tbody>
+                <tr th:each="row : ${revenueByRestaurant}">
+                    <td><span class="management-tag" th:text="|#${row[0]}|"></span></td>
+                    <td><strong th:text="${row[1]}"></strong></td>
+                    <td th:text="${row[2]}"></td>
+                    <td class="management-price" th:text="${#numbers.formatCurrency(row[3])}"></td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(revenueByRestaurant)}"><td colspan="4">
+                    <div class="management-empty"><span><i class="bi bi-cash-coin"></i></span><div><strong>Sin ingresos para reportar</strong><p>Los ingresos aparecerán cuando existan ventas registradas.</p></div></div>
+                </td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

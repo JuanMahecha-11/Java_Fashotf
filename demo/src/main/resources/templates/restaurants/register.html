@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout-head :: head}"></head>
+<body class="php-app">
+<div th:replace="~{fragments/layout :: navbar}"></div>
+<main class="page-shell auth-screen registration-screen restaurant-registration">
+    <div class="auth-layout-card">
+        <aside class="auth-benefits">
+            <a class="auth-benefits-logo" th:href="@{/}"><i class="bi bi-lightning-charge-fill"></i> FASHOTF</a>
+            <div>
+                <span class="auth-kicker"><i class="bi bi-shop"></i> Fashotf para negocios</span>
+                <h2>Haz crecer tu restaurante con cada pedido.</h2>
+                <p>Conecta tu cocina con nuevos clientes y administra tu operación desde un solo lugar.</p>
+                <ul>
+                    <li><i class="bi bi-people-fill"></i> Más clientes para tu negocio</li>
+                    <li><i class="bi bi-bar-chart-fill"></i> Visibilidad de tus ventas</li>
+                    <li><i class="bi bi-box-seam"></i> Pedidos organizados</li>
+                </ul>
+            </div>
+        </aside>
+        <section class="auth-form-panel">
+            <nav class="auth-tabs" aria-label="Tipo de registro">
+                <a th:href="@{/register/rider}">Repartidor</a>
+                <a class="active" th:href="@{/register/restaurant}" aria-current="page">Restaurante</a>
+            </nav>
+            <div class="auth-heading">
+                <h1>Registra tu restaurante</h1>
+                <p>Presenta tu negocio a la comunidad Fashotf.</p>
+            </div>
+            <div class="auth-alert" role="alert" th:if="${param.csrfError}">
+                <i class="bi bi-exclamation-circle-fill"></i><span>El formulario venció o expiró. Recarga la página y envíalo nuevamente.</span>
+            </div>
+            <div class="alert alert-success" th:if="${param.submitted}" role="status">
+                Recibimos tu solicitud. El equipo de Fashotf revisará los datos antes de habilitar tu restaurante.
+            </div>
+            <div class="auth-alert" role="alert" th:if="${registrationError}">
+                <i class="bi bi-exclamation-circle-fill"></i><span th:text="${registrationError}"></span>
+            </div>
+            <form th:action="@{/register/restaurant}" th:object="${form}" method="post">
+                <div class="auth-field">
+                    <label for="nombre">Nombre del restaurante</label>
+                    <div><i class="bi bi-shop"></i><input id="nombre" type="text" th:field="*{nombre}" placeholder="Mi restaurante" maxlength="150" required></div>
+                    <div class="text-danger small" th:errors="*{nombre}"></div>
+                </div>
+                <div class="auth-field">
+                    <label for="nit">NIT o documento del negocio</label>
+                    <div><i class="bi bi-card-text"></i><input id="nit" type="text" th:field="*{nit}" placeholder="900123456-7" maxlength="30" required></div>
+                    <div class="text-danger small" th:errors="*{nit}"></div>
+                </div>
+                <div class="auth-field">
+                    <label for="correo">Correo del negocio</label>
+                    <div><i class="bi bi-envelope"></i><input id="correo" type="email" th:field="*{correo}" placeholder="contacto@restaurante.com" autocomplete="email" maxlength="150" required></div>
+                    <div class="text-danger small" th:errors="*{correo}"></div>
+                </div>
+                <div class="auth-field">
+                    <label for="telefono">Teléfono</label>
+                    <div><i class="bi bi-phone"></i><input id="telefono" type="tel" th:field="*{telefono}" placeholder="3000000000" maxlength="30" autocomplete="tel" required></div>
+                    <div class="text-danger small" th:errors="*{telefono}"></div>
+                </div>
+                <div class="auth-field">
+                    <label for="direccion">Dirección</label>
+                    <div><i class="bi bi-geo-alt"></i><input id="direccion" type="text" th:field="*{direccion}" placeholder="Dirección del local" maxlength="255" autocomplete="street-address" required></div>
+                    <div class="text-danger small" th:errors="*{direccion}"></div>
+                </div>
+                <div class="auth-field">
+                    <label for="categoria">Categoría de comida</label>
+                    <div><i class="bi bi-tags"></i><input id="categoria" type="text" th:field="*{categoria}" placeholder="Hamburguesas, pizza, sushi..." maxlength="100" required></div>
+                    <div class="text-danger small" th:errors="*{categoria}"></div>
+                </div>
+                <div class="auth-field">
+                    <label for="contrasena">Contraseña (mínimo 8 caracteres)</label>
+                    <div><i class="bi bi-lock"></i><input id="contrasena" type="password" th:field="*{contrasena}" autocomplete="new-password" minlength="8" maxlength="72" required></div>
+                    <div class="text-danger small" th:errors="*{contrasena}"></div>
+                </div>
+                <button type="submit" class="btn btn-primary w-100 auth-submit"><i class="bi bi-shop-window"></i> Registrar restaurante</button>
+            </form>
+            <p class="auth-signup">¿Quieres repartir con Fashotf? <a th:href="@{/register/rider}">Regístrate como repartidor</a></p>
+        </section>
+    </div>
+</main>
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

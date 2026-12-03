@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout-head :: head}"></head>
+<body class="php-app">
+<div th:replace="~{fragments/layout :: navbar}"></div>
+<main class="page-shell history-page">
+    <section class="history-hero">
+        <div class="history-hero-copy">
+            <span class="eyebrow"><i class="bi bi-clock-history"></i> Tu actividad Fashotf</span>
+            <h1 th:if="${customer}">Historial de pedidos</h1>
+            <h1 th:if="${rider}">Historial de entregas</h1>
+            <h1 th:if="${administrator}">Historial de pedidos</h1>
+            <h1 th:if="${!customer and !rider and !administrator}">Actividad de la cuenta</h1>
+            <p th:if="${customer}">Consulta tus compras, revisa su estado y vuelve a pedir tus favoritos.</p>
+            <p th:if="${rider}">Un resumen de los pedidos que has llevado hasta la puerta de nuestros clientes.</p>
+            <p th:if="${administrator}">Consulta los pedidos registrados en la plataforma.</p>
+            <p th:if="${!customer and !rider and !administrator}">Aquí aparecerá la actividad disponible para tu cuenta.</p>
+        </div>
+        <div class="history-hero-actions">
+            <a class="btn btn-primary" th:if="${customer}" th:href="@{/orders/new}">
+                <i class="bi bi-bag-plus me-2"></i>Nuevo pedido
+            </a>
+            <a class="btn btn-light" th:if="${rider}" th:href="@{/rider}">
+                <i class="bi bi-bicycle me-2"></i>Ir a entregas
+            </a>
+            <a class="btn btn-light" th:if="${!customer and !rider}" th:href="@{/account}">
+                <i class="bi bi-person-vcard me-2"></i>Volver a mi cuenta
+            </a>
+        </div>
+        <div class="history-hero-art" aria-hidden="true"><i class="bi"
+            th:classappend="${rider} ? ' bi-bicycle' : ' bi-receipt-cutoff'"></i></div>
+    </section>
+
+    <div class="history-summary" th:if="${customer or administrator}">
+        <article class="history-summary-card">
+            <span class="history-summary-icon"><i class="bi bi-receipt"></i></span>
+            <div><small>Pedidos registrados</small><strong th:text="${#lists.size(orders)}">0</strong></div>
+        </article>
+        <article class="history-summary-note">
+            <i class="bi bi-shield-check"></i>
+            <span th:if="${customer}">Tus pedidos y datos son privados y solo visibles para tu cuenta.</span>
+            <span th:if="${administrator}">Vista general de los pedidos registrados en Fashotf.</span>
+        </article>
+    </div>
+    <div class="history-summary" th:if="${rider}">
+        <article class="history-summary-card">
+            <span class="history-summary-icon"><i class="bi bi-bicycle"></i></span>
+            <div><small>Entregas registradas</small><strong th:text="${#lists.size(deliveries)}">0</strong></div>
+        </article>
+        <article class="history-summary-note">
+            <i class="bi bi-geo-alt"></i>
+            <span>Las entregas activas incluyen acceso al seguimiento del pedido.</span>
+        </article>
+    </div>
+
+    <section class="history-panel" th:if="${orders != null}">
+        <div class="history-panel-heading">
+            <div><span class="eyebrow">Todo en un solo lugar</span><h2 th:if="${customer}">Tus pedidos</h2>
+                <h2 th:if="${administrator}">Pedidos de la plataforma</h2>
+                <h2 th:if="${!customer and !administrator}">Actividad</h2></div>
+            <span class="history-count" th:text="|${#lists.size(orders)} registros|"></span>
+        </div>
+        <div class="table-responsive" th:if="${!#lists.isEmpty(orders)}">
+            <table class="table align-middle mb-0 history-table">
+                <thead><tr><th>Pedido</th><th>Fecha</th><th th:if="${administrator}">Cliente</th>
+                    <th>Restaurante</th><th>Total</th><th>Estado</th><th>Acciones</th></tr></thead>
+                <tbody>
+                <tr th:each="order : ${orders}">
+                    <td><span class="history-order-number" th:text="|#${order.id}|"></span></td>
+                    <td th:text="${#temporals.format(order.fechaPedido, 'dd MMM yyyy · HH:mm')}"></td>
+                    <td th:if="${administrator}" th:text="|${order.cliente.usuario.nombre} ${order.cliente.usuario.apellido}|"></td>
+                    <td th:text="${order.restaurante.nombre}"></td>
+                    <td class="history-total" th:text="${#numbers.formatCurrency(order.total)}"></td>
+                    <td><span class="history-status" th:text="${order.estado}"
+                              th:classappend="${order.estado == 'Entregado'} ? ' is-complete' : (${order.estado == 'Cancelado'} ? ' is-cancelled' : ' is-active')"></span></td>
+                    <td class="history-actions">
+                        <a class="btn btn-sm btn-outline-primary" th:href="@{/orders/{id}(id=${order.id})}">Ver pedido</a>
+                        <a class="btn btn-sm btn-outline-secondary" th:if="${order.estado != 'Entregado' and order.estado != 'Cancelado'}"
+                           th:href="@{/orders/{id}/tracking(id=${order.id})}">Rastrear</a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="history-empty" th:if="${#lists.isEmpty(orders)}">
+            <span class="history-empty-icon"><i class="bi bi-bag-heart"></i></span>
+            <h3 th:if="${customer}">Tu próxima comida favorita te espera</h3>
+            <h3 th:if="${administrator}">Todavía no hay pedidos</h3>
+            <h3 th:if="${!customer and !administrator}">No hay actividad para mostrar</h3>
+            <p th:if="${customer}">Cuando hagas un pedido, aquí podrás revisar su estado y los detalles.</p>
+            <p th:if="${administrator}">Los pedidos nuevos aparecerán en este historial.</p>
+            <p th:if="${!customer and !administrator}">Revisa tu cuenta para conocer las opciones disponibles.</p>
+            <a class="btn btn-primary" th:if="${customer}" th:href="@{/orders/new}">Explorar y pedir</a>
+            <a class="btn btn-outline-secondary" th:if="${!customer}" th:href="@{/account}">Volver a mi cuenta</a>
+        </div>
+    </section>
+
+    <section class="history-panel" th:if="${deliveries != null}">
+        <div class="history-panel-heading">
+            <div><span class="eyebrow">Tu recorrido</span><h2>Entregas realizadas</h2></div>
+            <span class="history-count" th:text="|${#lists.size(deliveries)} registros|"></span>
+        </div>
+        <div class="table-responsive" th:if="${!#lists.isEmpty(deliveries)}">
+            <table class="table align-middle mb-0 history-table">
+                <thead><tr><th>Pedido</th><th>Fecha</th><th>Restaurante</th><th>Cliente</th><th>Dirección</th><th>Estado</th><th>Acciones</th></tr></thead>
+                <tbody>
+                <tr th:each="delivery : ${deliveries}">
+                    <td><span class="history-order-number" th:text="|#${delivery.pedido.id}|"></span></td>
+                    <td th:text="${#temporals.format(delivery.pedido.fechaPedido, 'dd MMM yyyy · HH:mm')}"></td>
+                    <td th:text="${delivery.pedido.restaurante.nombre}"></td>
+                    <td th:text="|${delivery.pedido.cliente.usuario.nombre} ${delivery.pedido.cliente.usuario.apellido}|"></td>
+                    <td th:text="${delivery.pedido.cliente.direccion}"></td>
+                    <td><span class="history-status is-active" th:text="${delivery.estadoEntrega}"></span></td>
+                    <td class="history-actions">
+                        <a class="btn btn-sm btn-outline-primary" th:if="${delivery.estadoEntrega == 'En camino'}"
+                           th:href="@{/orders/{id}/tracking(id=${delivery.pedido.id})}">Rastrear</a>
+                        <span class="text-secondary small" th:if="${delivery.estadoEntrega != 'En camino'}">Finalizada</span>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="history-empty" th:if="${#lists.isEmpty(deliveries)}">
+            <span class="history-empty-icon"><i class="bi bi-bicycle"></i></span>
+            <h3>Todavía no tienes entregas</h3>
+            <p>Cuando aceptes y completes un pedido, su recorrido aparecerá aquí.</p>
+            <a class="btn btn-primary" th:href="@{/rider}">Ver entregas disponibles</a>
+        </div>
+    </section>
+</main>
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>
