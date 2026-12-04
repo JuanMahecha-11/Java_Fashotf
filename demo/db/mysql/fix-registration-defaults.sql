@@ -22,3 +22,8 @@ ALTER TABLE pago
 
 ALTER TABLE entrega
     MODIFY COLUMN estado_entrega VARCHAR(40) NULL;
+
+-- Older schemas can retain required snake_case duplicates after the naming strategy changed.
+ALTER TABLE pqrs
+    MODIFY COLUMN fecha_reclamo DATETIME(6) NULL,
+    MODIFY COLUMN tipo_reclamo VARCHAR(50) NULL;

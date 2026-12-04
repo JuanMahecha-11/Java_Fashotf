@@ -4,8 +4,10 @@ import com.example.demo.model.Cliente;
 import com.example.demo.model.Repartidor;
 import com.example.demo.model.Role;
 import com.example.demo.model.Usuario;
+import com.example.demo.notification.WelcomeEmailEvent;
 import com.example.demo.repository.ClienteRepository;
 import com.example.demo.repository.ProductoRepository;
+import com.example.demo.repository.PqrsRepository;
 import com.example.demo.repository.RepartidorRepository;
 import com.example.demo.repository.RestauranteRepository;
 import com.example.demo.repository.RoleRepository;
@@ -21,6 +23,8 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.context.event.ApplicationEvents;
+import org.springframework.test.context.event.RecordApplicationEvents;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Locale;
@@ -40,9 +44,11 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SpringBootTest
 @AutoConfigureMockMvc
 @Transactional
+@RecordApplicationEvents
 class AccountPagesTest {
 
     @Autowired private MockMvc mockMvc;
+    @Autowired private ApplicationEvents applicationEvents;
     @Autowired private RoleRepository roleRepository;
     @Autowired private SolicitudRestauranteRepository solicitudRestauranteRepository;
     @Autowired private UsuarioRepository usuarioRepository;
@@ -51,6 +57,7 @@ class AccountPagesTest {
     @Autowired private RestauranteRepository restauranteRepository;
     @Autowired private VehiculoRepository vehiculoRepository;
     @Autowired private ProductoRepository productoRepository;
+    @Autowired private PqrsRepository pqrsRepository;
     @Autowired private OrderService orderService;
     @Autowired private RegistrationService registrationService;
     @Autowired private PasswordEncoder passwordEncoder;
@@ -296,6 +303,9 @@ class AccountPagesTest {
                 .isEqualTo("1234567890");
         org.assertj.core.api.Assertions.assertThat(vehiculoRepository.findByPlacaIgnoreCase("ABC1234"))
                 .isPresent();
+        org.assertj.core.api.Assertions.assertThat(applicationEvents.stream(WelcomeEmailEvent.class)
+                .map(WelcomeEmailEvent::email))
+                .contains(customerEmail, riderEmail);
     }
 
     @Test
@@ -340,6 +350,9 @@ class AccountPagesTest {
                 .isNotEqualTo("Restaurante123");
         org.assertj.core.api.Assertions.assertThat(passwordEncoder.matches("Restaurante123", encodedPassword))
                 .isTrue();
+        org.assertj.core.api.Assertions.assertThat(applicationEvents.stream(WelcomeEmailEvent.class)
+                .map(WelcomeEmailEvent::email))
+                .doesNotContain(email);
 
         mockMvc.perform(request.param("telefono", "no-es-telefono"))
                 .andExpect(status().isOk())
@@ -372,6 +385,9 @@ class AccountPagesTest {
                         .with(user("admin").roles("ADMINISTRADOR")).with(csrf()))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/admin"));
+        org.assertj.core.api.Assertions.assertThat(applicationEvents.stream(WelcomeEmailEvent.class)
+                .map(WelcomeEmailEvent::email))
+                .contains(email);
 
         org.assertj.core.api.Assertions.assertThat(request.getEstado()).isEqualTo("Aprobada");
         Usuario restaurantUser = usuarioRepository.findByCorreoIgnoreCase(email).orElseThrow();
@@ -463,6 +479,42 @@ class AccountPagesTest {
                 .isEqualTo("Restaurante reintentable actualizado");
         org.assertj.core.api.Assertions.assertThat(passwordEncoder.matches(
                 "Restaurante456", request.getContrasenaHash())).isTrue();
+    }
+
+    @Test
+    void customerRiderAndRestaurantCanSubmitPqrsAndAdministratorSeesEveryRequest() throws Exception {
+        var roles = java.util.Map.of(
+                "Cliente", "CLIENTE",
+                "Repartidor", "REPARTIDOR",
+                "Restaurante", "RESTAURANTE",
+                "Administrador", "ADMINISTRADOR");
+        var submittedDescriptions = new java.util.ArrayList<String>();
+        for (var entry : roles.entrySet()) {
+            String email = newEmail();
+            String description = "Solicitud de " + entry.getKey() + " " + UUID.randomUUID();
+            Role role = roleRepository.findByTipoRol(entry.getKey()).orElseThrow();
+            usuarioRepository.save(new Usuario(role, "Usuario", entry.getKey(), email,
+                    null, passwordEncoder.encode("password123"), true));
+
+            mockMvc.perform(post("/support").with(user(email).roles(entry.getValue())).with(csrf())
+                            .param("tipo", "Queja")
+                            .param("descripcion", description))
+                    .andExpect(status().is3xxRedirection())
+                    .andExpect(redirectedUrl("/support"));
+            submittedDescriptions.add(description);
+        }
+
+        org.assertj.core.api.Assertions.assertThat(pqrsRepository.count()).isEqualTo(4);
+        var adminEmail = newEmail();
+        mockMvc.perform(get("/support").with(user(adminEmail).roles("ADMINISTRADOR")))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Solicitudes recibidas")))
+                .andExpect(content().string(containsString("Crear una solicitud")))
+                .andExpect(content().string(containsString("Usuario")))
+                .andExpect(content().string(containsString("Queja")))
+                .andExpect(content().string(containsString(submittedDescriptions.get(0))))
+                .andExpect(content().string(containsString(submittedDescriptions.get(1))))
+                .andExpect(content().string(containsString(submittedDescriptions.get(2))));
     }
 
     private String newEmail() {

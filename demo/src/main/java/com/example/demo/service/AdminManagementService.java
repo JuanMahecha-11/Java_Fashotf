@@ -7,6 +7,7 @@ import com.example.demo.model.Role;
 import com.example.demo.model.SolicitudRestaurante;
 import com.example.demo.model.Usuario;
 import com.example.demo.model.Vehiculo;
+import com.example.demo.notification.WelcomeEmailEvent;
 import com.example.demo.repository.ClienteRepository;
 import com.example.demo.repository.RepartidorRepository;
 import com.example.demo.repository.RestauranteRepository;
@@ -14,6 +15,7 @@ import com.example.demo.repository.RoleRepository;
 import com.example.demo.repository.SolicitudRestauranteRepository;
 import com.example.demo.repository.UsuarioRepository;
 import com.example.demo.repository.VehiculoRepository;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -36,6 +38,7 @@ public class AdminManagementService {
     private final RestauranteRepository restauranteRepository;
     private final SolicitudRestauranteRepository solicitudRestauranteRepository;
     private final PasswordEncoder passwordEncoder;
+    private final ApplicationEventPublisher eventPublisher;
 
     public AdminManagementService(UsuarioRepository usuarioRepository, RoleRepository roleRepository,
                                   ClienteRepository clienteRepository,
@@ -43,7 +46,8 @@ public class AdminManagementService {
                                   VehiculoRepository vehiculoRepository,
                                   RestauranteRepository restauranteRepository,
                                   SolicitudRestauranteRepository solicitudRestauranteRepository,
-                                  PasswordEncoder passwordEncoder) {
+                                  PasswordEncoder passwordEncoder,
+                                  ApplicationEventPublisher eventPublisher) {
         this.usuarioRepository = usuarioRepository;
         this.roleRepository = roleRepository;
         this.clienteRepository = clienteRepository;
@@ -52,6 +56,7 @@ public class AdminManagementService {
         this.restauranteRepository = restauranteRepository;
         this.solicitudRestauranteRepository = solicitudRestauranteRepository;
         this.passwordEncoder = passwordEncoder;
+        this.eventPublisher = eventPublisher;
     }
 
     @Transactional(readOnly = true)
@@ -273,6 +278,7 @@ public class AdminManagementService {
         restauranteRepository.save(new Restaurante(request.getNombre(), request.getTelefono(),
                 "Horario por definir", true, request.getNit(), request.getDireccion(), request.getCategoria()));
         request.aprobar();
+        eventPublisher.publishEvent(new WelcomeEmailEvent(request.getCorreo(), request.getNombre()));
     }
 
     @Transactional

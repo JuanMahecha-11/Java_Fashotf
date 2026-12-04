@@ -61,7 +61,7 @@ El dialecto predeterminado es el dialecto heredado de MariaDB para compatibilida
 
 En XAMPP normalmente el usuario local es `root` sin contraseña; si configuraste otra, reemplaza `DB_USER` y `DB_PASSWORD`. Si MySQL está en otro puerto, cámbialo en `DB_URL`. `DB_URL`, `DB_USER` y `DB_PASSWORD` se pueden definir en las variables de entorno de Windows para que sigan disponibles en futuras terminales.
 
-Si una base de datos heredada muestra errores de columnas sin valor predeterminado al registrar o crear pedidos, aplica una sola vez `db/mysql/fix-registration-defaults.sql` sobre `fashotf`. El script conserva los valores existentes y corrige columnas duplicadas de esquemas creados con estrategias de nombres anteriores; puedes ejecutarlo desde MySQL Workbench o con `Get-Content .\db\mysql\fix-registration-defaults.sql | mysql -u root fashotf` (ajusta las credenciales de MySQL si corresponde).
+Si una base de datos heredada muestra errores de columnas sin valor predeterminado al registrar, crear pedidos o enviar PQRS, aplica una sola vez `db/mysql/fix-registration-defaults.sql` sobre `fashotf`. El script conserva los valores existentes y corrige columnas duplicadas de esquemas creados con estrategias de nombres anteriores, incluidas las columnas antiguas de PQRS; puedes ejecutarlo desde MySQL Workbench o con `Get-Content .\db\mysql\fix-registration-defaults.sql | mysql -u root fashotf` (ajusta las credenciales de MySQL si corresponde).
 
 Para desarrollo sin MySQL, inicia con el perfil alternativo: `$env:SPRING_PROFILES_ACTIVE = "h2"`; H2 guarda sus datos localmente en `data/fashotf`. No uses H2 si quieres que los datos aparezcan en Workbench/XAMPP.
 
@@ -85,6 +85,7 @@ Si un formulario de registro o de inicio de sesión estuvo abierto durante un re
 ## Funcionalidades implementadas
 
 - Inicio de sesión, registro de clientes y autorización por rol.
+- Formularios de contraseña con control accesible para mostrar u ocultar el texto ingresado.
 - Catálogo público de restaurantes y productos disponibles.
 - Administración de usuarios, clientes, roles, restaurantes, productos y vehículos desde el panel `/admin`.
 - Registro de repartidores y panel para recibir, aceptar y completar entregas.
@@ -94,9 +95,9 @@ Si un formulario de registro o de inicio de sesión estuvo abierto durante un re
 - Página **Mi cuenta** para clientes y repartidores con sus datos de perfil, actividad reciente y accesos al historial y rastreo.
 - Registros separados de cliente y repartidor, con documento y vehículo para repartidores.
 - Solicitudes de restaurantes con datos fiscales y de contacto; el administrador puede aprobarlas o rechazarlas, y las contraseñas se almacenan cifradas con BCrypt.
-- PQRS, respuestas administrativas, calificaciones de pedidos entregados e informes con exportación CSV.
+- PQRS para todos los roles autenticados, incluida la administración, respuestas administrativas, calificaciones de pedidos entregados e informes con exportación CSV.
 - Validación de formularios, autorización por roles y contraseñas cifradas con BCrypt; los errores inesperados se registran en el servidor y no exponen detalles técnicos.
-- Notificaciones asíncronas por correo al crear pedidos y terminar una carga masiva.
+- Correos asíncronos de bienvenida a clientes y repartidores al completar el registro, y a restaurantes después de que administración aprueba y crea la cuenta; también se notifican pedidos y cargas masivas.
 - Importación masiva de productos CSV, solo para administradores, con validación por fila, errores numerados y límite de 5 MB.
 
 ## Correo de pruebas y carga masiva
@@ -107,7 +108,31 @@ Para capturar correos localmente, inicia MailHog con Docker:
 docker run --name mailhog -p 1025:1025 -p 8025:8025 -d mailhog/mailhog
 ```
 
-La aplicación usa `localhost:1025` por defecto; revisa la bandeja en `http://localhost:8025`. El correo se envía de forma asíncrona después de confirmar la transacción, por lo que un SMTP apagado no deshace pedidos ni importaciones. Para otro SMTP configura `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_SMTP_AUTH`, `MAIL_SMTP_STARTTLS`, `MAIL_FROM` y `MAIL_RECIPIENT` como variables de entorno. No guardes credenciales SMTP en el repositorio.
+La aplicación usa `localhost:1025` por defecto; revisa la bandeja en `http://localhost:8025`. Los correos se envían de forma asíncrona después de confirmar la transacción: un problema de SMTP no deshace el registro ni la aprobación del restaurante. El correo de bienvenida se envía al email registrado; `MAIL_RECIPIENT` se reserva para las notificaciones internas de pedidos y cargas.
+
+Para usar un proveedor real, configura `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_SMTP_AUTH`, `MAIL_SMTP_STARTTLS` y `MAIL_FROM` como variables de entorno. Necesitas el servidor y puerto SMTP, el usuario SMTP, la contraseña SMTP (o contraseña de aplicación exigida por el proveedor) y una dirección remitente autorizada. Por ejemplo, SMTP con STARTTLS suele usar el puerto `587`; configura `MAIL_FROM` con la dirección verificada por tu proveedor. No uses ni guardes credenciales en el repositorio.
+
+### Verificación SMTP con Mailtrap Email Testing
+
+La suite habitual usa valores SMTP locales por defecto y no requiere conexión externa. Para enviar un mensaje real al inbox sandbox de Mailtrap, define temporalmente en PowerShell las variables `MAIL_HOST=sandbox.smtp.mailtrap.io`, `MAIL_PORT=2525`, `MAIL_USERNAME` y `MAIL_PASSWORD` con los datos de **Email Testing → Inboxes → SMTP Settings**; también define `MAIL_FROM` y `MAILTRAP_TEST_RECIPIENT` con direcciones de prueba. Habilita explícitamente el envío y TLS:
+
+```powershell
+$env:MAIL_HOST="sandbox.smtp.mailtrap.io"
+$env:MAIL_PORT="2525"
+$env:MAIL_USERNAME="USUARIO_DE_SMTP"
+$env:MAIL_PASSWORD="CONTRASENA_DE_SMTP"
+$env:MAIL_SMTP_AUTH="true"
+$env:MAIL_SMTP_STARTTLS="true"
+$env:MAIL_SMTP_STARTTLS_REQUIRED="true"
+$env:MAIL_FROM="pruebas@fashotf.local"
+$env:MAILTRAP_TEST_RECIPIENT="destino-de-prueba@example.test"
+$env:MAILTRAP_INTEGRATION_TEST="true"
+.\mvnw.cmd "-Dtest=MailtrapSmtpIntegrationTest" test
+```
+
+La prueba se omite de forma predeterminada. Cuando se habilita, establece una conexión autenticada y envía el mensaje al inbox sandbox, que se debe revisar en la interfaz de Mailtrap. No envía a Gmail. Después de probar, elimina las variables de la sesión con `Remove-Item Env:MAIL_HOST,Env:MAIL_PORT,Env:MAIL_USERNAME,Env:MAIL_PASSWORD,Env:MAIL_SMTP_AUTH,Env:MAIL_SMTP_STARTTLS,Env:MAIL_SMTP_STARTTLS_REQUIRED,Env:MAIL_FROM,Env:MAILTRAP_TEST_RECIPIENT,Env:MAILTRAP_INTEGRATION_TEST`. No agregues credenciales a archivos versionados.
+
+Para probar con MailHog, inicia la aplicación con la configuración predeterminada y registra un cliente y un repartidor; sus mensajes aparecerán en `http://localhost:8025`. Registra un restaurante y comprueba que no reciba el mensaje mientras la solicitud esté pendiente; apruébalo desde administración y entonces aparecerá su bienvenida. Si el servidor SMTP está apagado, las cuentas se crearán igualmente y el fallo se registrará en el log de la aplicación.
 
 En **Productos → Carga masiva CSV**, sube un archivo UTF-8 de hasta 5 MB con las columnas `restauranteId,nombre,descripcion,precio,stock,estado`. Las columnas de texto pueden usar comillas dobles para incluir comas. Cada fila debe referirse a un restaurante existente; se guardan las filas válidas y el reporte indica el número de línea y el motivo de cada fila rechazada. Hay una muestra descargable en la misma pantalla; cambia `restauranteId` por el ID de un restaurante de tu base de datos.
 

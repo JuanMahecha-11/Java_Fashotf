@@ -20,7 +20,7 @@
     </div>
 
     <div class="support-layout" th:classappend="${administrator} ? ' is-admin'">
-        <section class="support-card support-create" sec:authorize="!hasRole('ADMINISTRADOR')">
+        <section class="support-card support-create">
             <div class="support-card-heading">
                 <span class="support-card-icon"><i class="bi bi-pencil-square"></i></span>
                 <div><span class="eyebrow">Atención personalizada</span><h2>Crear una solicitud</h2></div>

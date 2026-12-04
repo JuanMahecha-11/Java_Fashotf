@@ -42,10 +42,14 @@ class WebPagesTest {
                 .andExpect(content().string(containsString("Catálogo Fashotf")));
         mockMvc.perform(get("/login"))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("Iniciar sesión")));
+                .andExpect(content().string(containsString("Iniciar sesión")))
+                .andExpect(content().string(containsString("password-visibility.js")));
         mockMvc.perform(get("/register"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("Crea tu cuenta")));
+        mockMvc.perform(get("/js/password-visibility.js"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("password-visibility-toggle")));
     }
 
     @Test
@@ -74,7 +78,8 @@ class WebPagesTest {
                 .andExpect(content().string(containsString("Vehículos")));
         mockMvc.perform(get("/admin/users/new").with(user("admin").roles("ADMINISTRADOR")))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("Crear usuario")));
+                .andExpect(content().string(containsString("Crear usuario")))
+                .andExpect(content().string(containsString("password-visibility.js")));
         mockMvc.perform(get("/admin/vehicles/new").with(user("admin").roles("ADMINISTRADOR")))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("Agregar vehículo")));

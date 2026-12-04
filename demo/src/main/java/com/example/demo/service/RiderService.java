@@ -4,6 +4,7 @@ import com.example.demo.model.Repartidor;
 import com.example.demo.model.Role;
 import com.example.demo.model.Usuario;
 import com.example.demo.model.Vehiculo;
+import com.example.demo.notification.WelcomeEmailEvent;
 import com.example.demo.repository.EntregaRepository;
 import com.example.demo.repository.RepartidorRepository;
 import com.example.demo.repository.RoleRepository;
@@ -11,6 +12,7 @@ import com.example.demo.repository.UsuarioRepository;
 import com.example.demo.repository.VehiculoRepository;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -34,16 +36,19 @@ public class RiderService {
     private final VehiculoRepository vehiculoRepository;
     private final EntregaRepository entregaRepository;
     private final PasswordEncoder passwordEncoder;
+    private final ApplicationEventPublisher eventPublisher;
 
     public RiderService(RepartidorRepository repartidorRepository, RoleRepository roleRepository,
                         UsuarioRepository usuarioRepository, VehiculoRepository vehiculoRepository,
-                        EntregaRepository entregaRepository, PasswordEncoder passwordEncoder) {
+                        EntregaRepository entregaRepository, PasswordEncoder passwordEncoder,
+                        ApplicationEventPublisher eventPublisher) {
         this.repartidorRepository = repartidorRepository;
         this.roleRepository = roleRepository;
         this.usuarioRepository = usuarioRepository;
         this.vehiculoRepository = vehiculoRepository;
         this.entregaRepository = entregaRepository;
         this.passwordEncoder = passwordEncoder;
+        this.eventPublisher = eventPublisher;
     }
 
     @Transactional
@@ -89,6 +94,7 @@ public class RiderService {
         Repartidor repartidor = repartidorRepository.save(new Repartidor(usuario, normalizedDocument));
         vehiculoRepository.save(new Vehiculo(repartidor, placa.trim().toUpperCase(Locale.ROOT),
                 tipoVehiculo.trim(), "", ""));
+        eventPublisher.publishEvent(new WelcomeEmailEvent(usuario.getCorreo(), usuario.getNombre()));
     }
 
     @Transactional(readOnly = true)

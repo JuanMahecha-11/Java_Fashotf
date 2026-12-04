@@ -3,9 +3,11 @@ package com.example.demo.service;
 import com.example.demo.model.Cliente;
 import com.example.demo.model.Role;
 import com.example.demo.model.Usuario;
+import com.example.demo.notification.WelcomeEmailEvent;
 import com.example.demo.repository.ClienteRepository;
 import com.example.demo.repository.RoleRepository;
 import com.example.demo.repository.UsuarioRepository;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -20,13 +22,16 @@ public class RegistrationService {
     private final ClienteRepository clienteRepository;
     private final RoleRepository roleRepository;
     private final PasswordEncoder passwordEncoder;
+    private final ApplicationEventPublisher eventPublisher;
 
     public RegistrationService(UsuarioRepository usuarioRepository, ClienteRepository clienteRepository,
-                               RoleRepository roleRepository, PasswordEncoder passwordEncoder) {
+                               RoleRepository roleRepository, PasswordEncoder passwordEncoder,
+                               ApplicationEventPublisher eventPublisher) {
         this.usuarioRepository = usuarioRepository;
         this.clienteRepository = clienteRepository;
         this.roleRepository = roleRepository;
         this.passwordEncoder = passwordEncoder;
+        this.eventPublisher = eventPublisher;
     }
 
     @Transactional
@@ -51,5 +56,6 @@ public class RegistrationService {
                 correo.trim().toLowerCase(Locale.ROOT), ColombianPhoneNumber.normalize(telefono),
                 passwordEncoder.encode(contrasena), true));
         clienteRepository.save(new Cliente(usuario, direccion.trim()));
+        eventPublisher.publishEvent(new WelcomeEmailEvent(usuario.getCorreo(), usuario.getNombre()));
     }
 }

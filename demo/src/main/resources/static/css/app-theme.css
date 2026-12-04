@@ -2769,6 +2769,79 @@
     font-weight: 800;
 }
 
+.password-visibility-field {
+    position: relative;
+    display: block;
+    min-width: 0;
+}
+
+.auth-field .password-visibility-field {
+    width: 100%;
+    flex: 1;
+}
+
+.auth-field .password-visibility-field input {
+    width: 100%;
+    min-width: 0;
+}
+
+.password-visibility-field > input.password-toggle-input {
+    padding-right: 2.6rem !important;
+}
+
+.password-visibility-toggle {
+    position: absolute;
+    top: 50%;
+    right: .2rem;
+    display: grid;
+    width: 32px;
+    height: 32px;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    border-radius: 9px;
+    background: transparent;
+    color: #78868b;
+    cursor: pointer;
+    font-size: 1rem;
+    transform: translateY(-50%);
+}
+
+.password-visibility-toggle:hover {
+    background: #edf2ef;
+    color: var(--dark-color);
+}
+
+.password-visibility-toggle:focus-visible {
+    outline: 2px solid var(--primary-color);
+    outline-offset: 2px;
+}
+
+.auth-screen .auth-field .password-visibility-toggle {
+    color: #a4a4b8;
+}
+
+.auth-screen .auth-field .password-visibility-toggle:hover {
+    background: rgba(255, 255, 255, .09);
+    color: #fff;
+}
+
+.php-app .form-grid-password {
+    display: grid;
+    min-width: 0;
+    gap: .45rem;
+    align-content: start;
+}
+
+.php-app .form-grid-password > label {
+    color: var(--dark-color);
+    font-weight: 600;
+}
+
+.php-app .form-grid-password .password-visibility-field > input {
+    width: 100%;
+}
+
 @media (max-width: 900px) {
     .restaurant-request-details {
         grid-template-columns: repeat(2, minmax(0, 1fr));
