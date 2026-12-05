@@ -27,6 +27,8 @@ Get-Content .\db\mysql\create-database.sql | mysql -u root
 
 Abre `http://localhost:8080`. Hibernate crea o actualiza las tablas al iniciar; los registros se guardan en la base `fashotf`. Para verificarlo en Workbench, selecciona esa base de datos y refresca el panel **Schemas** después de registrar una cuenta. XAMPP y Workbench deben apuntar al mismo servidor y puerto. **Workbench es un cliente; no inicia por sí solo el servicio MySQL.**
 
+Después de reinstalar XAMPP, la base puede estar vacía aunque conserve sus tablas. En ese caso, ejecuta `db/mysql/create-database.sql` solo si `fashotf` todavía no existe; luego inicia la aplicación para que Hibernate cree o actualice las tablas. Las cuentas antiguas solo se recuperan desde un respaldo SQL o una copia de los datos anteriores de MySQL; este proyecto no puede reconstruirlas.
+
 La guía de la Sesión 6 usa una API de tareas (`GET /tareas`), mientras que este repositorio es una aplicación de pedidos Fashotf: no existe una entidad `Tarea` ni ese endpoint. El equivalente de persistencia aquí son las entidades `Usuario`, `Cliente`, `Pedido`, `Producto` y demás modelos JPA, con sus repositorios `JpaRepository`. Registra una cuenta o crea un pedido desde la aplicación para guardar datos en la base.
 
 Para comprobar la conexión y las tablas desde MySQL Workbench, ejecuta:
@@ -100,15 +102,35 @@ Si un formulario de registro o de inicio de sesión estuvo abierto durante un re
 - Correos asíncronos de bienvenida a clientes y repartidores al completar el registro, y a restaurantes después de que administración aprueba y crea la cuenta; también se notifican pedidos y cargas masivas.
 - Importación masiva de productos CSV, solo para administradores, con validación por fila, errores numerados y límite de 5 MB.
 
-## Correo de pruebas y carga masiva
+## Correo de bienvenida y carga masiva
 
-Para capturar correos localmente, inicia MailHog con Docker:
+El SMTP predeterminado es Gmail (`smtp.gmail.com:587`). Antes de iniciar la aplicación, configura el correo de Gmail y una **contraseña de aplicación de Google** (no la contraseña normal de la cuenta). Google requiere tener activada la verificación en dos pasos para generar una contraseña de aplicación:
+
+```powershell
+$env:MAIL_USERNAME = "tu-correo@gmail.com"
+$env:MAIL_PASSWORD = "TU_CONTRASENA_DE_APLICACION"
+$env:MAIL_FROM = "tu-correo@gmail.com"
+.\mvnw.cmd spring-boot:run
+```
+
+Define las variables en la misma terminal desde la que inicias la aplicación, o en las variables de entorno de Windows y reinicia la aplicación. No guardes la contraseña de aplicación en archivos versionados. El correo de bienvenida se envía a la dirección ingresada en el registro; `MAIL_RECIPIENT` se reserva para las notificaciones internas de pedidos y cargas. El envío es asíncrono y ocurre después de guardar el registro; si SMTP falla, el usuario se crea igualmente y el motivo queda en el log de la aplicación.
+
+Para capturar correos localmente en lugar de enviarlos a Gmail, inicia MailHog con Docker y sobrescribe el SMTP:
 
 ```powershell
 docker run --name mailhog -p 1025:1025 -p 8025:8025 -d mailhog/mailhog
+$env:MAIL_HOST = "localhost"
+$env:MAIL_PORT = "1025"
+$env:MAIL_USERNAME = ""
+$env:MAIL_PASSWORD = ""
+$env:MAIL_SMTP_AUTH = "false"
+$env:MAIL_SMTP_STARTTLS = "false"
+$env:MAIL_SMTP_STARTTLS_REQUIRED = "false"
+$env:MAIL_FROM = "tareas@fashotf.local"
+.\mvnw.cmd spring-boot:run
 ```
 
-La aplicación usa `localhost:1025` por defecto; revisa la bandeja en `http://localhost:8025`. Los correos se envían de forma asíncrona después de confirmar la transacción: un problema de SMTP no deshace el registro ni la aprobación del restaurante. El correo de bienvenida se envía al email registrado; `MAIL_RECIPIENT` se reserva para las notificaciones internas de pedidos y cargas.
+Revisa los mensajes de prueba en `http://localhost:8025`.
 
 Para usar un proveedor real, configura `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_SMTP_AUTH`, `MAIL_SMTP_STARTTLS` y `MAIL_FROM` como variables de entorno. Necesitas el servidor y puerto SMTP, el usuario SMTP, la contraseña SMTP (o contraseña de aplicación exigida por el proveedor) y una dirección remitente autorizada. Por ejemplo, SMTP con STARTTLS suele usar el puerto `587`; configura `MAIL_FROM` con la dirección verificada por tu proveedor. No uses ni guardes credenciales en el repositorio.
 
@@ -141,3 +163,5 @@ En **Productos → Carga masiva CSV**, sube un archivo UTF-8 de hasta 5 MB con l
 ```powershell
 .\mvnw.cmd test
 ```
+
+Las pruebas usan una base H2 temporal aislada y no modifican la base `fashotf` de XAMPP.
